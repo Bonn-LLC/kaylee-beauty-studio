@@ -67,7 +67,7 @@ export default async function BillPage({ params }: { params: Promise<{ token: st
         <div className="text-center">
           <img src="/images/logo/kaylee-logo-nau.png" alt="Kaylee Beauty Studio" className="mx-auto h-14 w-auto" />
           <h1 className="mt-5 font-serif text-3xl text-camel-900">Hóa đơn dịch vụ</h1>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-camel-600">Mã {billNumber(booking.id)}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-camel-700">Mã {billNumber(booking.id)}</p>
           <p className="mt-3">
             <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${statusStyle}`}>
               <CheckCircle2 size={12} /> {statusLabel}
@@ -78,28 +78,28 @@ export default async function BillPage({ params }: { params: Promise<{ token: st
         <div className="mt-6 space-y-2.5 border-t border-camel-200 pt-5 text-sm">
           <p className="flex items-center gap-2.5">
             <User size={15} className="shrink-0 text-camel-500" />
-            <span className="w-24 shrink-0 text-camel-600">Khách hàng</span>
+            <span className="w-24 shrink-0 text-camel-700">Khách hàng</span>
             <span className="font-semibold text-camel-900">{booking.customerName}</span>
           </p>
           <p className="flex items-center gap-2.5">
             <Phone size={15} className="shrink-0 text-camel-500" />
-            <span className="w-24 shrink-0 text-camel-600">SĐT</span>
+            <span className="w-24 shrink-0 text-camel-700">SĐT</span>
             <span className="text-camel-800">{booking.phone || '—'}</span>
           </p>
           <p className="flex items-center gap-2.5">
             <CalendarDays size={15} className="shrink-0 text-camel-500" />
-            <span className="w-24 shrink-0 text-camel-600">Ngày</span>
+            <span className="w-24 shrink-0 text-camel-700">Ngày</span>
             <span className="text-camel-800">{booking.bookingDate.split('-').reverse().join('/')}</span>
           </p>
           <p className="flex items-center gap-2.5">
             <Clock3 size={15} className="shrink-0 text-camel-500" />
-            <span className="w-24 shrink-0 text-camel-600">Giờ</span>
+            <span className="w-24 shrink-0 text-camel-700">Giờ</span>
             <span className="text-camel-800">{booking.bookingTime}</span>
           </p>
         </div>
 
         <div className="mt-6 border-t border-camel-200 pt-5">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">Dịch vụ</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-700">Dịch vụ</p>
           <div className="mt-3 space-y-2.5">
             {services.map((service, index) => (
               <div key={index} className="flex items-baseline justify-between gap-3 text-sm">
@@ -109,14 +109,14 @@ export default async function BillPage({ params }: { params: Promise<{ token: st
             ))}
           </div>
           <div className="mt-5 flex items-baseline justify-between gap-3 border-t border-camel-200 pt-4">
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">Tổng cộng</span>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-camel-700">Tổng cộng</span>
             <span className="font-serif text-2xl font-semibold text-camel-900">{formatMoney(booking.totalPrice)}</span>
           </div>
         </div>
 
         <div className="mt-6 rounded-2xl bg-camel-100/70 p-4 text-center">
           <p className="text-sm leading-6 text-camel-800">Cảm ơn anh/chị đã tin tưởng Kaylee Beauty Studio 💛</p>
-          <p className="mt-1 text-xs text-camel-600">Bảo hành nối mi 3 ngày kể từ ngày nối · Mi nối được chăm sóc nhẹ nhàng</p>
+          <p className="mt-1 text-xs text-camel-700">Bảo hành nối mi 3 ngày kể từ ngày nối · Mi nối được chăm sóc nhẹ nhàng</p>
         </div>
 
         <a
@@ -147,7 +147,7 @@ export default async function BillPage({ params }: { params: Promise<{ token: st
               </a>
             ))}
           </p>
-          <p className="mt-3 text-[11px] text-camel-500">Kaylee Beauty Studio — Nối mi & Nail · 09:00 — 19:00 mỗi ngày</p>
+          <p className="mt-3 text-[11px] text-camel-700">Kaylee Beauty Studio — Nối mi & Nail · 09:00 — 19:00 mỗi ngày</p>
         </div>
       </div>
     </main>

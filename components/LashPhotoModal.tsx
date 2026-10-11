@@ -115,7 +115,7 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
       <div className="w-full max-w-xl rounded-[2rem] bg-camel-50 p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-camel-600">{locale === 'vi' ? 'Ảnh kiểu mi' : 'Lash style photo'}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-camel-700">{locale === 'vi' ? 'Ảnh kiểu mi' : 'Lash style photo'}</p>
             <h3 className="mt-1.5 font-serif text-2xl text-camel-900">{name}</h3>
           </div>
           <button type="button" onClick={onClose} aria-label={locale === 'vi' ? 'Đóng' : 'Close'} className="rounded-full border border-camel-200 bg-camel-100 p-2 text-camel-700 transition hover:bg-camel-200"><X size={16} /></button>
@@ -140,7 +140,7 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
         </div>
         <div className="mt-4 flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs text-camel-500">{locale === 'vi' ? 'Giá dịch vụ' : 'Price'}</p>
+            <p className="text-xs text-camel-700">{locale === 'vi' ? 'Giá dịch vụ' : 'Price'}</p>
             <p className="font-serif text-xl font-semibold text-camel-900">{formatPriceVnd(service.price)}</p>
           </div>
           {onToggleSelect ? (
