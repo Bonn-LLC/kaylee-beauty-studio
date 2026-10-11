@@ -36,6 +36,7 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
   const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const panStart = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
   const pinchStart = useRef<{ dist: number; scale: number } | null>(null)
@@ -50,6 +51,7 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
       if (e.key === '+' || e.key === '=') zoomBy(1.4)
       if (e.key === '-') zoomBy(1 / 1.4)
     }
+    panelRef.current?.focus()
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
@@ -112,7 +114,7 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
   const name = locale === 'vi' ? service.vi : service.en
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-camel-900/60 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-xl rounded-[2rem] bg-camel-50 p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name} className="w-full max-w-xl rounded-[2rem] bg-camel-50 p-5 shadow-2xl outline-none sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-camel-700">{locale === 'vi' ? 'Ảnh kiểu mi' : 'Lash style photo'}</p>
