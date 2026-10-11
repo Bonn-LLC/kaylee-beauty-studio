@@ -1,16 +1,18 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
-import { ArrowRight, CalendarDays, Check, Clock3, Menu, Phone, Search, ShoppingBag, ShieldCheck, Sparkles, X, ZoomIn } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, Clock3, Search, ShoppingBag, ShieldCheck, Sparkles, ZoomIn } from 'lucide-react'
 import vi from '../messages/vi.json'
 import en from '../messages/en.json'
 import { formatPriceVnd, isValidPhone, normalizePhone, parsePriceVnd, todayDateString, type DaySlot } from '../lib/booking'
 import TikTokEmbed from '../components/TikTokEmbed'
+import { SiteHeader, SiteFooter } from './components/chrome'
+import { fallbackServices, fallbackCategories, categoryLabel, type Locale, type Service } from '../lib/services'
 
-type Locale = 'vi' | 'en'
-type View = 'home' | 'products' | 'appointment'
-const copy = { vi, en }
+export type View = 'home' | 'products' | 'appointment'
+export const copy = { vi, en }
 const LashPhotoModal = dynamic(() => import('../components/LashPhotoModal'), { ssr: false, loading: () => <div className="fixed inset-0 z-[60] flex items-center justify-center bg-camel-900/60 p-4 backdrop-blur-sm"><div className="h-72 w-full max-w-xl animate-pulse rounded-[2rem] bg-camel-100" /></div> })
 const images = {
   hero: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=85',
@@ -18,62 +20,45 @@ const images = {
   products: ['https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=700&q=85','https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=700&q=85','https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=crop&w=700&q=85','https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=700&q=85']
 }
 const productNames = { vi: ['Sơn móng Nude Rose','Sơn gel Caramel','Móng giả Premium','Dầu dưỡng móng'], en: ['Nude Rose Nail Polish','Caramel Gel Polish','Premium Nail Tips','Nail Care Oil'] }
-type Service = { vi: string; en: string; price: string; category: string; image?: string }
 // Catalog được nạp từ DB (admin quản lý tại app kaylee-admin) — dữ liệu dưới đây chỉ là fallback khi API lỗi
-let serviceCatalog: Service[] = [
-  { vi: 'Anime Douyin', en: 'Anime Douyin', price: '400.000', category: 'Style Thiết Kế', image: '/images/lashes/anime-douyin.jpg' },
-  { vi: 'Mi Đuôi Cá', en: 'Fishtail lashes', price: '400.000', category: 'Style Thiết Kế', image: '/images/lashes/mi-duoi-ca.jpg' },
-  { vi: 'Foxy', en: 'Foxy', price: '420.000', category: 'Style Thiết Kế', image: '/images/lashes/foxy.jpg' },
-  { vi: 'Ulzang', en: 'Ulzang', price: '400.000', category: 'Style Thiết Kế', image: '/images/lashes/ulzang.jpg' },
-  { vi: 'Volum', en: 'Volume', price: '300.000', category: 'Style Thiết Kế', image: '/images/lashes/volum.jpg' },
-  { vi: 'Katun', en: 'Katun', price: '350.000', category: 'Style Thiết Kế', image: '/images/lashes/katun.jpg' },
-  { vi: 'Mi Đa Tầng', en: 'Layered lashes', price: '450.000', category: 'Style Thiết Kế', image: '/images/lashes/mi-da-tang.jpg' },
-  { vi: 'Fox eyes', en: 'Fox eyes', price: '420.000', category: 'Style Thiết Kế', image: '/images/lashes/fox-eyes.jpg' },
-  { vi: 'Anime', en: 'Anime', price: '400.000', category: 'Style Thiết Kế', image: '/images/lashes/anime.jpg' },
-  { vi: 'Classic', en: 'Classic', price: '300.000', category: 'Style Tự Nhiên', image: '/images/lashes/classic.jpg' },
-  { vi: 'Anime Baby', en: 'Anime Baby', price: '350.000', category: 'Style Tự Nhiên', image: '/images/lashes/anime-baby.jpg' },
-  { vi: 'Sole', en: 'Sole', price: '350.000', category: 'Style Tự Nhiên', image: '/images/lashes/sole.jpg' },
-  { vi: 'Uốn mi', en: 'Lash lift', price: '150.000', category: 'Các dịch vụ khác' },
-  { vi: 'Uốn mi + phủ đen', en: 'Lash lift + black tint', price: '200.000', category: 'Các dịch vụ khác' },
-  { vi: 'Mi dưới', en: 'Bottom lashes', price: '50.000', category: 'Các dịch vụ khác' },
-  { vi: 'Tháo Mi', en: 'Lash removal', price: '50.000', category: 'Các dịch vụ khác' },
-  { vi: 'Dặm mi', en: 'Lash refill', price: '200.000 – 250.000', category: 'Các dịch vụ khác' },
-  { vi: 'Cắt da tay', en: 'Manicure cuticle care', price: '30.000/bộ', category: 'Chăm sóc da' },
-  { vi: 'Cắt da tay (nam)', en: 'Men’s manicure cuticle care', price: '50.000/bộ', category: 'Chăm sóc da' },
-  { vi: 'Cắt da chân', en: 'Pedicure cuticle care', price: '40.000/bộ', category: 'Chăm sóc da' },
-  { vi: 'Cắt da chân (nam)', en: 'Men’s pedicure cuticle care', price: '60.000/bộ', category: 'Chăm sóc da' },
-  { vi: 'Phá sơn gel', en: 'Gel removal', price: '30.000/bộ', category: 'Chăm sóc da' },
-  { vi: 'Phá gel cứng / móng up / bột', en: 'Hard gel, tip or acrylic removal', price: '50.000/bộ', category: 'Chăm sóc da' },
-  { vi: 'Sơn gel', en: 'Gel polish', price: '100.000/bộ', category: 'Sơn gel' },
-  { vi: 'Sơn gel cao cấp Kaise', en: 'Kaise premium gel', price: '130.000/bộ', category: 'Sơn gel' },
-  { vi: 'Sơn thạch', en: 'Jelly gel', price: '120.000/bộ', category: 'Sơn gel' },
-  { vi: 'Sơn thạch cao cấp Kaise', en: 'Kaise premium jelly gel', price: '150.000/bộ', category: 'Sơn gel' },
-  { vi: 'Sơn mắt mèo cao cấp', en: 'Premium cat eye', price: '160.000/bộ', category: 'Sơn gel' },
-  { vi: 'Mix nhiều màu', en: 'Multi-color mix', price: '30.000/bộ', category: 'Sơn gel' },
-  { vi: 'Mix một màu', en: 'Single-color mix', price: '10.000/bộ', category: 'Sơn gel' },
-  { vi: 'Sơn nhũ', en: 'Shimmer polish', price: '150.000/bộ', category: 'Sơn gel' },
-  { vi: 'Phủ thêm nhũ, kim tuyến', en: 'Glitter or shimmer add-on', price: '50.000/bộ', category: 'Sơn gel' },
-  { vi: 'Top trứng cút', en: 'Quail egg top coat', price: '80.000/bộ', category: 'Sơn gel' },
-  { vi: 'Gắn móng giả (Base)', en: 'False nail tips (Base)', price: '120.000/bộ', category: 'Nối móng' },
-  { vi: 'Fill móng up', en: 'Gel tip fill', price: '80.000/bộ', category: 'Nối móng' },
-  { vi: 'Nối móng tip + đắp gel', en: 'Tip extensions + gel overlay', price: '290.000/bộ', category: 'Nối móng' },
-  { vi: 'Fill móng đắp', en: 'Overlay fill', price: '180.000/bộ', category: 'Nối móng' },
-  { vi: 'Phủ gel + tạo cầu móng', en: 'Gel overlay + nail structure', price: '100.000/bộ', category: 'Nối móng' },
-  { vi: 'Cứng móng + tạo cầu móng', en: 'Nail strengthening + structure', price: '70.000/bộ', category: 'Nối móng' },
-  { vi: 'Cứng móng', en: 'Nail strengthening', price: '50.000/bộ', category: 'Nối móng' },
-  { vi: 'French đầu móng', en: 'French tips', price: '10.000 – 25.000/ngón', category: 'Design' },
-  { vi: 'Ombre', en: 'Ombre', price: '15.000 – 20.000/ngón', category: 'Design' },
-  { vi: 'Tráng gương', en: 'Chrome', price: '10.000 – 20.000/ngón', category: 'Design' },
-  { vi: 'Vẽ gel nổi', en: '3D gel art', price: '10.000 – 50.000/ngón', category: 'Design' },
-  { vi: 'Vẽ móng, vẽ design', en: 'Nail art and design', price: '5.000 – 35.000/ngón', category: 'Design' },
-  { vi: 'Vẽ hoạt hình', en: 'Cartoon nail art', price: '35.000 – 60.000/ngón', category: 'Design' },
-  { vi: 'Nặn nổi thú', en: '3D animal sculpting', price: '25.000 – 60.000/cái', category: 'Design' },
-  { vi: 'Đính đá, charm', en: 'Rhinestones and charms', price: '5.000 – 60.000/cái', category: 'Design' },
-  { vi: 'Đắp nhũ, xà cừ, dán line, hoa khô', en: 'Shimmer, shell, line and dried flowers', price: '10.000 – 30.000/ngón', category: 'Design' },
-  { vi: 'Dán sticker', en: 'Sticker', price: '5.000 – 20.000/cái', category: 'Design' },
-  { vi: 'Chà gót chân – phục hồi da', en: 'Heel scrub & skin recovery', price: '160.000 – 220.000', category: 'Chăm sóc da' },
-]
-let serviceCategories = ['Style Thiết Kế', 'Style Tự Nhiên', 'Các dịch vụ khác', 'Chăm sóc da', 'Nối móng', 'Sơn gel', 'Design']
+export let serviceCatalog: Service[] = [...fallbackServices]
+export let serviceCategories: string[] = [...fallbackCategories]
+
+let catalogFetchPromise: Promise<void> | null = null
+function refreshServiceCatalog(): Promise<void> {
+  if (!catalogFetchPromise) {
+    catalogFetchPromise = fetch('/api/services')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return
+        const cats = data.categories ?? []
+        const mapped: Service[] = []
+        const names: string[] = []
+        for (const c of cats) {
+          names.push(c.name)
+          for (const s of c.services ?? []) mapped.push({ vi: s.vi, en: s.en, price: s.price, category: c.name, image: s.image ?? undefined })
+        }
+        if (mapped.length > 0) {
+          serviceCatalog = mapped
+          serviceCategories = names
+        }
+      })
+      .catch(() => {})
+  }
+  return catalogFetchPromise
+}
+const catalogListeners = new Set<() => void>()
+export function useServiceCatalog() {
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const bump = () => setTick((t) => t + 1)
+    catalogListeners.add(bump)
+    refreshServiceCatalog().then(() => catalogListeners.forEach((fn) => fn()))
+    return () => {
+      catalogListeners.delete(bump)
+    }
+  }, [])
+}
 const categoryNotes: Partial<Record<string, { vi: string; en: string }>> = {
   'Style Tự Nhiên': { vi: 'Tất cả các loại mi đều được sử dụng mi lông thỏ', en: 'All lash styles are done with rabbit-fur lashes' },
 }
@@ -82,49 +67,16 @@ function groupedServices() {
   return serviceCategories.map((category) => ({ category, services: serviceCatalog.filter((service) => service.category === category) }))
 }
 
-function categoryLabel(category: string, locale: Locale) {
-  if (locale === 'vi') return category
-  return { 'Style Thiết Kế': 'Designed lash styles', 'Style Tự Nhiên': 'Natural lash styles', 'Các dịch vụ khác': 'Other services', 'Chăm sóc da': 'Nail & skin care', 'Nối móng': 'Nail extensions', 'Sơn gel': 'Gel polish', Design: 'Nail design' }[category as keyof Record<string, string>] || category
-}
-
 export default function Home() {
   const [locale, setLocale] = useState<Locale>('vi')
-  const [view, setView] = useState<View>('home')
-  const [menu, setMenu] = useState(false)
+  const router = useRouter()
   const t = copy[locale]
-  const [, setCatalogTick] = useState(0)
-  useEffect(() => {
-    let alive = true
-    fetch('/api/services').then((res) => (res.ok ? res.json() : null)).then((data) => {
-      if (!alive || !data) return
-      const cats = data.categories ?? []
-      const mapped: Service[] = []
-      const names: string[] = []
-      for (const c of cats) {
-        names.push(c.name)
-        for (const s of c.services ?? []) mapped.push({ vi: s.vi, en: s.en, price: s.price, category: c.name, image: s.image ?? undefined })
-      }
-      if (mapped.length > 0) {
-        serviceCatalog = mapped
-        serviceCategories = names
-        setCatalogTick((tick) => tick + 1)
-      }
-    }).catch(() => {})
-    return () => { alive = false }
-  }, [])
-  const go = (next: View) => { setView(next); setMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  useServiceCatalog()
+  const go = (next: View) => router.push(next === 'home' ? '/' : next === 'products' ? '/dich-vu' : '/dat-lich')
   return <div className="min-h-screen bg-camel-50 text-camel-900">
-    <header className="sticky top-0 z-40 border-b border-camel-200/70 bg-camel-50/95 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-10">
-        <button onClick={() => go('home')} className="group flex items-center" aria-label="Kaylee Beauty Studio — về trang chủ"><img src="/images/logo/kaylee-logo-nau.png" alt="Kaylee Beauty Studio" className="h-11 w-auto transition group-hover:opacity-80" /></button>
-        <nav className="hidden items-center gap-9 md:flex"><button onClick={() => go('home')} className="nav-link">{t.navigation.home}</button><button onClick={() => go('products')} className="nav-link">{t.navigation.products}</button><button onClick={() => go('appointment')} className="nav-link">{t.navigation.appointment}</button></nav>
-        <div className="hidden items-center gap-5 md:flex"><div className="flex items-center gap-2 text-xs font-semibold tracking-widest"><button onClick={() => setLocale('vi')} className={locale==='vi'?'text-camel-800':'text-camel-400'}>VI</button><span className="text-camel-300">|</span><button onClick={() => setLocale('en')} className={locale==='en'?'text-camel-800':'text-camel-400'}>EN</button></div><button onClick={() => go('appointment')} className="rounded-full bg-camel-800 px-5 py-3 text-xs font-semibold uppercase tracking-widest text-camel-50 transition hover:bg-camel-700">{t.navigation.bookNow}</button></div>
-        <button className="md:hidden" onClick={() => setMenu(!menu)} aria-label="Toggle menu">{menu ? <X/> : <Menu/>}</button>
-      </div>
-      {menu && <div className="border-t border-camel-200 bg-camel-50 px-5 py-5 md:hidden"><div className="flex flex-col gap-5"><button onClick={() => go('home')} className="text-left">{t.navigation.home}</button><button onClick={() => go('products')} className="text-left">{t.navigation.products}</button><button onClick={() => go('appointment')} className="text-left">{t.navigation.appointment}</button><div className="flex items-center gap-3 pt-2 text-sm"><button onClick={() => setLocale('vi')} className={locale==='vi'?'font-bold text-camel-800':'text-camel-400'}>VI</button><span>|</span><button onClick={() => setLocale('en')} className={locale==='en'?'font-bold text-camel-800':'text-camel-400'}>EN</button></div></div></div>}
-    </header>
-    {view === 'home' && <HomeView t={t} locale={locale} go={go}/>} {view === 'products' && <ProductsView t={t} locale={locale} go={go}/>} {view === 'appointment' && <AppointmentView t={t} locale={locale} go={go}/>} 
-    <Footer t={t} go={go}/>
+    <SiteHeader t={t} locale={locale} onLocaleChange={setLocale} />
+    <HomeView t={t} locale={locale} go={go} />
+    <SiteFooter t={t} />
   </div>
 }
 
@@ -138,7 +90,7 @@ function HomeView({ t, locale, go }: any) { return <main>
 
 function SectionHeader({ eyebrow, title, desc }: any) { return <div><p className="text-xs font-bold tracking-[0.25em] text-camel-600">{eyebrow}</p><h2 className="mt-3 font-serif text-4xl text-camel-900 sm:text-5xl">{title}</h2>{desc && <p className="mt-4 max-w-md text-sm leading-6 text-camel-700/75">{desc}</p>}</div> }
 
-function ServiceCard({ service, locale, compact = false, active = false, onSelect, onPreview }: { service: Service; locale: Locale; compact?: boolean; active?: boolean; onSelect?: () => void; onPreview?: () => void }) {
+export function ServiceCard({ service, locale, compact = false, active = false, onSelect, onPreview }: { service: Service; locale: Locale; compact?: boolean; active?: boolean; onSelect?: () => void; onPreview?: () => void }) {
   const mainAction = onSelect ?? onPreview
   const serviceName = locale === 'vi' ? service.vi : service.en
   const viewPhotoLabel = locale === 'vi' ? 'Xem ảnh' : 'View photo'
@@ -165,7 +117,7 @@ function ServiceCard({ service, locale, compact = false, active = false, onSelec
     </button>
   </div>
 }
-function ServiceGroups({ locale, onBook, filter = '' }: { locale: Locale; onBook?: () => void; filter?: string }) {
+export function ServiceGroups({ locale, onBook, filter = '' }: { locale: Locale; onBook?: () => void; filter?: string }) {
   const [preview, setPreview] = useState<number | null>(null)
   const query = filter.trim().toLowerCase()
   const groups = groupedServices().map(({ category, services }) => ({ category, services: services.filter((service) => !query || `${service.vi} ${service.en} ${service.category}`.toLowerCase().includes(query)) })).filter(({ services }) => services.length > 0)
@@ -183,9 +135,9 @@ function ServicePicker({ locale, selected, onSelect }: { locale: Locale; selecte
 }
 function ProductCard({ name, image, price, label, button }: any) { return <article className="group"><div className="relative overflow-hidden rounded-2xl bg-camel-100"><img src={image} alt={name} className="h-72 w-full object-cover transition duration-500 group-hover:scale-105"/><button className="absolute right-4 top-4 rounded-full bg-camel-50/90 p-3 text-camel-800"><ShoppingBag size={16}/></button></div><p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-camel-500">{label}</p><div className="mt-1 flex items-center justify-between gap-3"><h3 className="font-serif text-xl text-camel-900">{name}</h3><span className="text-sm font-semibold text-camel-700">{price}</span></div><button className="mt-3 text-xs font-bold uppercase tracking-wider text-camel-600 underline underline-offset-4">{button}<ArrowRight className="ml-1 inline" size={13}/></button></article> }
 
-function ProductsView({ t, locale, go }: any) { const [query,setQuery]=useState(''); return <main className="mx-auto min-h-[70vh] max-w-7xl px-5 py-16 lg:px-10"><SectionHeader eyebrow={locale === 'vi' ? 'BẢNG GIÁ DỊCH VỤ' : 'SERVICE MENU'} title={locale === 'vi' ? 'Dịch vụ & bảng giá' : 'Services & pricing'} desc={locale === 'vi' ? 'Khám phá đầy đủ các dịch vụ nối mi, chăm sóc da, nối móng, sơn gel và thiết kế móng.' : 'Explore our complete menu of lash extensions, nail care, gel polish and nail design services.'}/><div className="mt-12 flex items-center gap-3 rounded-full border border-camel-200 bg-camel-100 px-4 py-3 sm:w-96"><Search size={17} className="text-camel-500"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={locale === 'vi' ? 'Tìm kiếm dịch vụ...' : 'Search services...'} className="w-full bg-transparent text-sm outline-none placeholder:text-camel-500/70"/></div><div className="mt-4 flex w-fit max-w-full items-center gap-2 rounded-full border border-camel-200 bg-camel-100 px-4 py-2.5 text-xs text-camel-700"><ShieldCheck size={15} className="shrink-0 text-camel-600"/><span>{locale === 'vi' ? 'Quý khách sẽ được bảo hành 3 ngày (tính từ ngày nối)' : 'Lash sets include a 3-day warranty, counted from the application date'}</span></div><ServiceGroups locale={locale} onBook={() => go('appointment')} filter={query} /></main> }
+export function ProductsView({ t, locale, go }: any) { const [query,setQuery]=useState(''); return <main className="mx-auto min-h-[70vh] max-w-7xl px-5 py-16 lg:px-10"><SectionHeader eyebrow={locale === 'vi' ? 'BẢNG GIÁ DỊCH VỤ' : 'SERVICE MENU'} title={locale === 'vi' ? 'Dịch vụ & bảng giá' : 'Services & pricing'} desc={locale === 'vi' ? 'Khám phá đầy đủ các dịch vụ nối mi, chăm sóc da, nối móng, sơn gel và thiết kế móng.' : 'Explore our complete menu of lash extensions, nail care, gel polish and nail design services.'}/><div className="mt-12 flex items-center gap-3 rounded-full border border-camel-200 bg-camel-100 px-4 py-3 sm:w-96"><Search size={17} className="text-camel-500"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={locale === 'vi' ? 'Tìm kiếm dịch vụ...' : 'Search services...'} className="w-full bg-transparent text-sm outline-none placeholder:text-camel-500/70"/></div><div className="mt-4 flex w-fit max-w-full items-center gap-2 rounded-full border border-camel-200 bg-camel-100 px-4 py-2.5 text-xs text-camel-700"><ShieldCheck size={15} className="shrink-0 text-camel-600"/><span>{locale === 'vi' ? 'Quý khách sẽ được bảo hành 3 ngày (tính từ ngày nối)' : 'Lash sets include a 3-day warranty, counted from the application date'}</span></div><ServiceGroups locale={locale} onBook={() => go('appointment')} filter={query} /></main> }
 
-function AppointmentView({ t, locale, go }: any) { const [name,setName]=useState(''); const [phone,setPhone]=useState(''); const [phoneError,setPhoneError]=useState(''); const [selectedServices,setSelectedServices]=useState<number[]>([]); const estimatedTotal = selectedServices.reduce((total, index) => total + parsePriceVnd(serviceCatalog[index].price), 0); const [date,setDate]=useState(todayDateString()); const [time,setTime]=useState('09:00'); const [done,setDone]=useState(false); const [error,setError]=useState(''); const [submitting,setSubmitting]=useState(false); const days=['09','10','11','12','13','14','15','16','17','18','19','20']; const times=['09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00']; const submit = async () => { if(!name){setError(t.appointment.validationName);return} const phoneNormalized=normalizePhone(phone); if(!phoneNormalized){setError(t.appointment.validationPhone);return} if(!isValidPhone(phoneNormalized)){setPhoneError(t.appointment.validationPhoneFormat);setError('');return} if(selectedServices.length===0){setError(locale==='vi'?'Vui lòng chọn ít nhất một dịch vụ':'Please choose at least one service');return} setError('');setSubmitting(true); try { const res = await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone:phoneNormalized,date,time,services:selectedServices.map((index)=>serviceCatalog[index])})}); const data = await res.json().catch(()=>({})); if(!res.ok){setError(data.error||(locale==='vi'?'Có lỗi xảy ra, vui lòng thử lại.':'Something went wrong, please try again.'));setSubmitting(false);return} setDone(true) } catch { setError(locale==='vi'?'Không thể kết nối máy chủ. Vui lòng thử lại.':'Cannot reach the server. Please try again.') } setSubmitting(false) }; return <main className="mx-auto max-w-7xl px-5 py-16 lg:px-10"><SectionHeader eyebrow="SALON STUDIO" title={t.appointment.title} desc={t.appointment.subtitle}/><div className="mt-12 grid gap-10 lg:grid-cols-[1.35fr_0.75fr]"><div className="relative flex flex-col rounded-[2rem] border border-camel-200 bg-camel-100/50 p-6 sm:p-9"><h2 className="font-serif text-2xl">{t.appointment.customer}</h2><div className="mt-6 grid gap-5 sm:grid-cols-2"><label className="text-sm font-semibold">{t.appointment.name}<input value={name} onChange={e=>setName(e.target.value)} placeholder={t.appointment.namePlaceholder} className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 font-normal outline-none ring-camel-400 focus:ring-2"/></label><label className="text-sm font-semibold">{t.appointment.phone}<input value={phone} onChange={e=>{setPhone(e.target.value); if(phoneError) setPhoneError('')}} placeholder={t.appointment.phonePlaceholder} inputMode="tel" className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 font-normal outline-none ring-camel-400 focus:ring-2"/>{phoneError&&<span className="mt-1.5 block text-xs font-medium text-red-600">{phoneError}</span>}</label></div><h2 className="mt-10 font-serif text-2xl">{locale === 'vi' ? 'Chọn ngày & giờ' : 'Choose date & time'}</h2><CalendarPicker locale={locale} date={date} setDate={setDate} time={time} setTime={setTime} /><h2 className="mt-10 font-serif text-2xl">{t.appointment.chooseService}</h2><div className="mt-6 rounded-2xl border border-camel-200 bg-camel-50/60 p-4"><div className="flex items-center justify-between gap-3"><p className="text-xs text-camel-600">{locale === 'vi' ? 'Chọn một hoặc nhiều dịch vụ' : 'Choose one or more services'}</p><span className="text-xs font-semibold text-camel-700">{selectedServices.length} {locale === 'vi' ? 'đã chọn' : 'selected'}</span></div><ServicePicker locale={locale} selected={selectedServices} onSelect={(index) => setSelectedServices((current) => current.includes(index) ? current.filter((item) => item !== index) : [...current, index])} /><p className="mt-3 text-xs text-camel-600">{locale === 'vi' ? 'Mi nối được bảo hành 3 ngày kể từ ngày nối.' : 'Lash extensions include a 3-day warranty from the application date.'}</p></div><div className="hidden"><div><h2 className="font-serif text-2xl">{t.appointment.date}</h2><div className="mt-5 grid grid-cols-4 gap-2">{days.map(d=><button key={d} onClick={()=>setDate(`2026-09-${d}`)} className={`rounded-lg border py-3 text-sm ${date.endsWith(d)?'border-camel-800 bg-camel-800 text-camel-50':'border-camel-200 bg-camel-50 hover:border-camel-400'}`}>{d}</button>)}</div></div><div><h2 className="font-serif text-2xl">{t.appointment.time}</h2><div className="mt-5 grid grid-cols-2 gap-2">{times.map(x=><button key={x} onClick={()=>setTime(x)} className={`rounded-lg border py-3 text-sm ${time===x?'border-camel-800 bg-camel-800 text-camel-50':'border-camel-200 bg-camel-50 hover:border-camel-400'}`}>{x}</button>)}</div></div></div>{error&&<p className="mt-6 text-sm font-semibold text-red-700">{error}</p>}<button onClick={submit} disabled={submitting} className="mt-10 w-full rounded-full bg-camel-800 py-4 text-sm font-bold text-camel-50 transition hover:bg-camel-700 disabled:opacity-60">{submitting?(locale==='vi'?'Đang xử lý...':'Processing...'):<>{t.appointment.confirm}<ArrowRight className="ml-2 inline" size={16}/></>}</button></div><aside className="h-fit rounded-[2rem] bg-camel-800 p-7 text-camel-50 lg:sticky lg:top-28"><h3 className="mt-5 font-serif text-3xl">{locale === 'vi' ? 'Thông tin đặt lịch' : 'Appointment details'}</h3><div className="mt-8 space-y-5 border-t border-camel-700 pt-6 text-sm"><SummaryRow icon={<CalendarDays size={16}/>} label={locale==='vi'?'Ngày':'Date'} value={date.split('-').reverse().join('/')}/><SummaryRow icon={<Clock3 size={16}/>} label={locale==='vi'?'Giờ':'Time'} value={time}/><SummaryRow icon={<Sparkles size={16}/>} label={locale==='vi'?'Khách hàng':'Customer'} value={name||'—'}/><SummaryRow icon={<Phone size={16}/>} label={locale==='vi'?'Số điện thoại':'Phone'} value={phone||'—'}/></div><div className="mt-8 rounded-xl border border-camel-600 bg-camel-700/50 p-4"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-200">{locale === 'vi' ? 'Bảng giá tạm tính' : 'Estimated total'}</p><p className="mt-1 text-xs text-camel-300">{locale === 'vi' ? 'Có thể thay đổi khi thực hiện thực tế' : 'May change after the appointment'}</p></div>{selectedServices.length>0?<p className="mt-4 font-serif text-2xl text-camel-50">{locale === 'vi' ? 'Từ ' : 'From '}{estimatedTotal.toLocaleString('vi-VN')}₫</p>:<p className="mt-4 text-xs text-camel-300">{locale==='vi'?'Chưa chọn dịch vụ nào':'No services selected yet'}</p>}<div className="mt-4 space-y-2 border-t border-camel-600 pt-4">{selectedServices.map((index) => <div key={index} className="flex justify-between gap-3 text-xs"><span>{locale === 'vi' ? serviceCatalog[index].vi : serviceCatalog[index].en}</span><span className="font-medium">{formatPriceVnd(serviceCatalog[index].price)}</span></div>)}</div></div></aside></div>{done&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-camel-900/40 p-5 backdrop-blur-sm"><div className="w-full max-w-md rounded-[2rem] bg-camel-50 p-9 text-center shadow-2xl"><span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-camel-200 text-camel-800"><Check size={28}/></span><h2 className="mt-6 font-serif text-4xl text-camel-900">{t.appointment.success}</h2><p className="mt-4 leading-7 text-camel-700/80">{t.appointment.successDesc}</p><button onClick={()=>go('home')} className="mt-7 rounded-full bg-camel-800 px-7 py-4 text-sm font-semibold text-camel-50">{t.appointment.home}</button></div></div>}</main> }
+export function AppointmentView({ t, locale, go }: any) { const [name,setName]=useState(''); const [phone,setPhone]=useState(''); const [phoneError,setPhoneError]=useState(''); const [selectedServices,setSelectedServices]=useState<number[]>([]); const estimatedTotal = selectedServices.reduce((total, index) => total + parsePriceVnd(serviceCatalog[index].price), 0); const [date,setDate]=useState(todayDateString()); const [time,setTime]=useState('09:00'); const [done,setDone]=useState(false); const [error,setError]=useState(''); const [submitting,setSubmitting]=useState(false); const days=['09','10','11','12','13','14','15','16','17','18','19','20']; const times=['09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00']; const submit = async () => { if(!name){setError(t.appointment.validationName);return} const phoneNormalized=normalizePhone(phone); if(!phoneNormalized){setError(t.appointment.validationPhone);return} if(!isValidPhone(phoneNormalized)){setPhoneError(t.appointment.validationPhoneFormat);setError('');return} if(selectedServices.length===0){setError(locale==='vi'?'Vui lòng chọn ít nhất một dịch vụ':'Please choose at least one service');return} setError('');setSubmitting(true); try { const res = await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone:phoneNormalized,date,time,services:selectedServices.map((index)=>serviceCatalog[index])})}); const data = await res.json().catch(()=>({})); if(!res.ok){setError(data.error||(locale==='vi'?'Có lỗi xảy ra, vui lòng thử lại.':'Something went wrong, please try again.'));setSubmitting(false);return} setDone(true) } catch { setError(locale==='vi'?'Không thể kết nối máy chủ. Vui lòng thử lại.':'Cannot reach the server. Please try again.') } setSubmitting(false) }; return <main className="mx-auto max-w-7xl px-5 py-16 lg:px-10"><SectionHeader eyebrow="SALON STUDIO" title={t.appointment.title} desc={t.appointment.subtitle}/><div className="mt-12 grid gap-10 lg:grid-cols-[1.35fr_0.75fr]"><div className="relative flex flex-col rounded-[2rem] border border-camel-200 bg-camel-100/50 p-6 sm:p-9"><h2 className="font-serif text-2xl">{t.appointment.customer}</h2><div className="mt-6 grid gap-5 sm:grid-cols-2"><label className="text-sm font-semibold">{t.appointment.name}<input value={name} onChange={e=>setName(e.target.value)} placeholder={t.appointment.namePlaceholder} className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 font-normal outline-none ring-camel-400 focus:ring-2"/></label><label className="text-sm font-semibold">{t.appointment.phone}<input value={phone} onChange={e=>{setPhone(e.target.value); if(phoneError) setPhoneError('')}} placeholder={t.appointment.phonePlaceholder} inputMode="tel" className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 font-normal outline-none ring-camel-400 focus:ring-2"/>{phoneError&&<span className="mt-1.5 block text-xs font-medium text-red-600">{phoneError}</span>}</label></div><h2 className="mt-10 font-serif text-2xl">{locale === 'vi' ? 'Chọn ngày & giờ' : 'Choose date & time'}</h2><CalendarPicker locale={locale} date={date} setDate={setDate} time={time} setTime={setTime} /><h2 className="mt-10 font-serif text-2xl">{t.appointment.chooseService}</h2><div className="mt-6 rounded-2xl border border-camel-200 bg-camel-50/60 p-4"><div className="flex items-center justify-between gap-3"><p className="text-xs text-camel-600">{locale === 'vi' ? 'Chọn một hoặc nhiều dịch vụ' : 'Choose one or more services'}</p><span className="text-xs font-semibold text-camel-700">{selectedServices.length} {locale === 'vi' ? 'đã chọn' : 'selected'}</span></div><ServicePicker locale={locale} selected={selectedServices} onSelect={(index) => setSelectedServices((current) => current.includes(index) ? current.filter((item) => item !== index) : [...current, index])} /><p className="mt-3 text-xs text-camel-600">{locale === 'vi' ? 'Mi nối được bảo hành 3 ngày kể từ ngày nối.' : 'Lash extensions include a 3-day warranty from the application date.'}</p></div><div className="hidden"><div><h2 className="font-serif text-2xl">{t.appointment.date}</h2><div className="mt-5 grid grid-cols-4 gap-2">{days.map(d=><button key={d} onClick={()=>setDate(`2026-09-${d}`)} className={`rounded-lg border py-3 text-sm ${date.endsWith(d)?'border-camel-800 bg-camel-800 text-camel-50':'border-camel-200 bg-camel-50 hover:border-camel-400'}`}>{d}</button>)}</div></div><div><h2 className="font-serif text-2xl">{t.appointment.time}</h2><div className="mt-5 grid grid-cols-2 gap-2">{times.map(x=><button key={x} onClick={()=>setTime(x)} className={`rounded-lg border py-3 text-sm ${time===x?'border-camel-800 bg-camel-800 text-camel-50':'border-camel-200 bg-camel-50 hover:border-camel-400'}`}>{x}</button>)}</div></div></div>{error&&<p className="mt-6 text-sm font-semibold text-red-700">{error}</p>}<button onClick={submit} disabled={submitting} className="mt-10 w-full rounded-full bg-camel-800 py-4 text-sm font-bold text-camel-50 transition hover:bg-camel-700 disabled:opacity-60">{submitting?(locale==='vi'?'Đang xử lý...':'Processing...'):<>{t.appointment.confirm}<ArrowRight className="ml-2 inline" size={16}/></>}</button></div><aside className="h-fit rounded-[2rem] bg-camel-800 p-7 text-camel-50 lg:sticky lg:top-28"><h3 className="mt-5 font-serif text-3xl">{locale === 'vi' ? 'Thông tin đặt lịch' : 'Appointment details'}</h3><div className="mt-8 space-y-5 border-t border-camel-700 pt-6 text-sm"><SummaryRow icon={<CalendarDays size={16}/>} label={locale==='vi'?'Ngày':'Date'} value={date.split('-').reverse().join('/')}/><SummaryRow icon={<Clock3 size={16}/>} label={locale==='vi'?'Giờ':'Time'} value={time}/><SummaryRow icon={<Sparkles size={16}/>} label={locale==='vi'?'Khách hàng':'Customer'} value={name||'—'}/><SummaryRow icon={<Phone size={16}/>} label={locale==='vi'?'Số điện thoại':'Phone'} value={phone||'—'}/></div><div className="mt-8 rounded-xl border border-camel-600 bg-camel-700/50 p-4"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-200">{locale === 'vi' ? 'Bảng giá tạm tính' : 'Estimated total'}</p><p className="mt-1 text-xs text-camel-300">{locale === 'vi' ? 'Có thể thay đổi khi thực hiện thực tế' : 'May change after the appointment'}</p></div>{selectedServices.length>0?<p className="mt-4 font-serif text-2xl text-camel-50">{locale === 'vi' ? 'Từ ' : 'From '}{estimatedTotal.toLocaleString('vi-VN')}₫</p>:<p className="mt-4 text-xs text-camel-300">{locale==='vi'?'Chưa chọn dịch vụ nào':'No services selected yet'}</p>}<div className="mt-4 space-y-2 border-t border-camel-600 pt-4">{selectedServices.map((index) => <div key={index} className="flex justify-between gap-3 text-xs"><span>{locale === 'vi' ? serviceCatalog[index].vi : serviceCatalog[index].en}</span><span className="font-medium">{formatPriceVnd(serviceCatalog[index].price)}</span></div>)}</div></div></aside></div>{done&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-camel-900/40 p-5 backdrop-blur-sm"><div className="w-full max-w-md rounded-[2rem] bg-camel-50 p-9 text-center shadow-2xl"><span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-camel-200 text-camel-800"><Check size={28}/></span><h2 className="mt-6 font-serif text-4xl text-camel-900">{t.appointment.success}</h2><p className="mt-4 leading-7 text-camel-700/80">{t.appointment.successDesc}</p><button onClick={()=>go('home')} className="mt-7 rounded-full bg-camel-800 px-7 py-4 text-sm font-semibold text-camel-50">{t.appointment.home}</button></div></div>}</main> }
 // Lịch chọn ngày & giờ: slot sinh từ lịch làm việc của salon theo từng ngày
 // (capacity = số nhân viên làm trong slot đó). Shape mới của /api/availability?month=:
 // days: { 'YYYY-MM-DD': { closed, remaining, slots: [{ time, capacity, remaining }] } }
@@ -272,4 +224,3 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
 }
 
 function SummaryRow({icon,label,value}:any){return <div className="flex gap-3"><span className="text-camel-300">{icon}</span><div><p className="text-xs text-camel-300">{label}</p><p className="mt-1">{value}</p></div></div>}
-function Footer({t,go}:any){return <footer className="border-t border-camel-200 bg-camel-100/50"><div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-10"><div className="lg:col-span-2"><div className="flex items-center"><img src="/images/logo/kaylee-logo-nau.png" alt="Kaylee Beauty Studio" className="h-10 w-auto" /></div><p className="mt-5 max-w-xs text-sm leading-6 text-camel-700/75">{t.footer.description}</p></div><div><h3 className="text-xs font-bold uppercase tracking-widest text-camel-600">Explore</h3><div className="mt-5 flex flex-col gap-3 text-sm"><button onClick={()=>go('home')} className="text-left">{t.navigation.home}</button><button onClick={()=>go('products')} className="text-left">{t.navigation.products}</button><button onClick={()=>go('appointment')} className="text-left">{t.navigation.appointment}</button></div></div><div><h3 className="text-xs font-bold uppercase tracking-widest text-camel-600">{t.footer.contact}</h3><p className="mt-5 text-sm leading-7 text-camel-700/80">{t.footer.hours}<br/>{t.footer.hoursValue}<br/><span className="inline-flex items-center gap-2"><Phone size={13}/> +84 912 345 678</span></p><div className="mt-4 flex flex-wrap gap-2">{[{ href: 'https://www.facebook.com/profile.php?id=61584428326954', label: 'Facebook' }, { href: 'https://www.tiktok.com/@kaylee.beautystu', label: 'TikTok' }, { href: 'https://www.instagram.com/kayleebeautystudio', label: 'Instagram' }].map((social) => <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label} className="rounded-full border border-camel-200 bg-camel-50 px-3.5 py-1.5 text-xs font-semibold text-camel-700 transition hover:bg-camel-800 hover:text-camel-50">{social.label}</a>)}</div></div></div><div className="border-t border-camel-200 px-5 py-5 text-center text-xs text-camel-600 lg:px-10">© 2026 Kaylee Beauty Studio. Crafted with care.</div></footer>}
