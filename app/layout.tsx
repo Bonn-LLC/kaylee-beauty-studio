@@ -56,6 +56,13 @@ const beautySalonJsonLd = {
   image: `${SITE_URL}${OG_IMAGE}`,
   description: SITE_DESCRIPTION,
   priceRange: '₫₫',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '26 Hoa Huệ',
+    addressLocality: 'phường Đức Nhuận',
+    addressRegion: 'TP. Hồ Chí Minh',
+    addressCountry: 'VN',
+  },
   openingHoursSpecification: [
     {
       '@type': 'OpeningHoursSpecification',
