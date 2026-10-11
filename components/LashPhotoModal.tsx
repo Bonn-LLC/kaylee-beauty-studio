@@ -118,7 +118,7 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-camel-700">{locale === 'vi' ? 'Ảnh kiểu mi' : 'Lash style photo'}</p>
             <h3 className="mt-1.5 font-serif text-2xl text-camel-900">{name}</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label={locale === 'vi' ? 'Đóng' : 'Close'} className="rounded-full border border-camel-200 bg-camel-100 p-2 text-camel-700 transition hover:bg-camel-200"><X size={16} /></button>
+          <button type="button" onClick={onClose} aria-label={locale === 'vi' ? 'Đóng' : 'Close'} className="flex h-10 w-10 items-center justify-center rounded-full border border-camel-200 bg-camel-100 text-camel-700 transition hover:bg-camel-200"><X size={16} /></button>
         </div>
         <div
           ref={stageRef}
@@ -131,10 +131,10 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
         >
           {service.image && <img src={service.image} alt={name} draggable={false} className="absolute inset-0 m-auto max-h-full max-w-full object-contain transition-transform duration-100" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }} />}
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-camel-50/90 px-2 py-1.5 shadow">
-            <button type="button" aria-label={locale === 'vi' ? 'Thu nhỏ' : 'Zoom out'} onClick={() => zoomBy(1 / 1.4)} className="flex h-7 w-7 items-center justify-center rounded-full text-camel-800 transition hover:bg-camel-200"><Minus size={14} /></button>
+            <button type="button" aria-label={locale === 'vi' ? 'Thu nhỏ' : 'Zoom out'} onClick={() => zoomBy(1 / 1.4)} className="flex h-9 w-9 items-center justify-center rounded-full text-camel-800 transition hover:bg-camel-200"><Minus size={14} /></button>
             <span className="min-w-10 text-center text-xs font-bold text-camel-800">{Math.round(view.scale * 100)}%</span>
-            <button type="button" aria-label={locale === 'vi' ? 'Phóng to' : 'Zoom in'} onClick={() => zoomBy(1.4)} className="flex h-7 w-7 items-center justify-center rounded-full text-camel-800 transition hover:bg-camel-200"><Plus size={14} /></button>
-            <button type="button" aria-label={locale === 'vi' ? 'Vừa khung' : 'Reset'} onClick={() => zoomToAbs(1)} className="flex h-7 w-7 items-center justify-center rounded-full text-camel-800 transition hover:bg-camel-200"><RotateCcw size={13} /></button>
+            <button type="button" aria-label={locale === 'vi' ? 'Phóng to' : 'Zoom in'} onClick={() => zoomBy(1.4)} className="flex h-9 w-9 items-center justify-center rounded-full text-camel-800 transition hover:bg-camel-200"><Plus size={14} /></button>
+            <button type="button" aria-label={locale === 'vi' ? 'Vừa khung' : 'Reset'} onClick={() => zoomToAbs(1)} className="flex h-9 w-9 items-center justify-center rounded-full text-camel-800 transition hover:bg-camel-200"><RotateCcw size={13} /></button>
           </div>
           {view.scale === 1 && <span className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-camel-50/85 px-2.5 py-1.5 text-[11px] font-semibold text-camel-800"><ZoomIn size={12} />{locale === 'vi' ? 'Cuộn/chụm để phóng to' : 'Scroll/pinch to zoom'}</span>}
         </div>
