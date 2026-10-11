@@ -32,7 +32,7 @@ html { background: #f8f2ec; scroll-behavior: smooth; }
 body { margin: 0; background: #f8f2ec; color: #251a0e; font-family: Arial, sans-serif; }
 button, input { font: inherit; }
 .nav-link { position: relative; color: #704e29; font-size: .875rem; transition: color .2s; }
-.nav-link:hover { color: #ba8145; }
-.nav-link::after { content: ''; position: absolute; bottom: -8px; left: 0; height: 1px; width: 0; background: #ba8145; transition: width .2s; }
+.nav-link:hover { color: #4a341c; }
+.nav-link::after { content: ''; position: absolute; bottom: -8px; left: 0; height: 1px; width: 0; background: #704e29; transition: width .2s; }
 .nav-link:hover::after { width: 100%; }
 ::selection { background: #d6b48f; color: #251a0e; }
