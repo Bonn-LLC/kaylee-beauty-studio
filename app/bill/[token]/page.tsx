@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { CalendarDays, CheckCircle2, Clock3, Phone, User } from 'lucide-react'
+import { CalendarDays, CheckCircle2, Clock3, Phone, User, Users } from 'lucide-react'
 import { formatPriceVnd } from '@/lib/booking'
 
 export const dynamic = 'force-dynamic'
@@ -19,6 +19,7 @@ type Bill = {
   bookingDate: string
   bookingTime: string
   status: string
+  staffName: string | null
 }
 
 async function getBill(token: string): Promise<Bill | null> {
@@ -95,6 +96,11 @@ export default async function BillPage({ params }: { params: Promise<{ token: st
             <Clock3 size={15} className="shrink-0 text-camel-500" />
             <span className="w-24 shrink-0 text-camel-600">Giờ</span>
             <span className="text-camel-800">{booking.bookingTime}</span>
+          </p>
+          <p className="flex items-center gap-2.5">
+            <Users size={15} className="shrink-0 text-camel-500" />
+            <span className="w-24 shrink-0 text-camel-600">Nhân viên</span>
+            <span className="text-camel-800">{booking.staffName || '—'}</span>
           </p>
         </div>
 
