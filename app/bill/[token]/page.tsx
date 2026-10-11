@@ -44,7 +44,7 @@ function billNumber(id: number) {
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params
   const bill = await getBill(token)
-  return { title: bill ? `Hóa đơn ${billNumber(bill.id)} — Kaylee Beauty Studio` : 'Hóa đơn — Kaylee Beauty Studio' }
+  return { title: bill ? `Hóa đơn ${billNumber(bill.id)} — Kaylee Beauty Studio` : 'Hóa đơn — Kaylee Beauty Studio', robots: { index: false, follow: false } }
 }
 
 export default async function BillPage({ params }: { params: Promise<{ token: string }> }) {
