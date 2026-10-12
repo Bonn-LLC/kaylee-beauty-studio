@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Minus, Plus, RotateCcw, X, ZoomIn } from 'lucide-react'
+import { motion } from 'motion/react'
 import { formatPriceVnd } from '@/lib/booking'
+import { springSoft } from './motion/tokens'
 
 type Locale = 'vi' | 'en'
 
@@ -111,8 +113,22 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
 
   const name = locale === 'vi' ? service.vi : service.en
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-camel-900/60 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-xl rounded-[2rem] bg-camel-50 p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
+    <motion.div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-camel-900/60 p-4 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      onClick={onClose}
+    >
+      <motion.div
+        className="w-full max-w-xl rounded-[2rem] bg-camel-50 p-5 shadow-2xl sm:p-6"
+        initial={{ opacity: 0, y: 48, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 32, scale: 0.95 }}
+        transition={springSoft}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-camel-600">{locale === 'vi' ? 'Ảnh kiểu mi' : 'Lash style photo'}</p>
@@ -149,7 +165,7 @@ export default function LashPhotoModal({ service, locale, selected = false, onTo
             <button type="button" onClick={onBook} className="rounded-full bg-camel-800 px-5 py-3 text-sm font-bold text-camel-50 transition hover:bg-camel-700">{locale === 'vi' ? 'Đặt lịch ngay' : 'Book now'}<ArrowRight className="ml-2 inline" size={15} /></button>
           ) : null}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }

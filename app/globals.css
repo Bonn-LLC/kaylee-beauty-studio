@@ -36,3 +36,13 @@ button, input { font: inherit; }
 .nav-link::after { content: ''; position: absolute; bottom: -8px; left: 0; height: 1px; width: 0; background: #ba8145; transition: width .2s; }
 .nav-link:hover::after { width: 100%; }
 ::selection { background: #d6b48f; color: #251a0e; }
+
+/* Giam chuyen dong cho nguoi dung da bat "Reduce motion" trong he dieu hanh.
+   (Cac component motion cung da duoc boc boi MotionConfig reducedMotion="user".) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
