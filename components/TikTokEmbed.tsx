@@ -56,7 +56,7 @@ export default function TikTokEmbed({ t }: { t: any }) {
   }, [attempt]);
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20 lg:px-10">
+    <section data-preload-ignore className="mx-auto max-w-7xl px-5 py-20 lg:px-10">
       <p className="text-xs font-bold tracking-[0.25em] text-camel-600">
         {t.home.tiktokEyebrow}
       </p>
