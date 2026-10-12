@@ -3,15 +3,14 @@ import type { Metadata, Viewport } from 'next'
 import { Noto_Sans, Noto_Serif } from 'next/font/google'
 import './globals.css'
 import SitePreloader from '../components/SitePreloader'
+import { SITE_URL } from '../lib/site'
 
 const notoSans = Noto_Sans({ subsets: ['latin', 'vietnamese'], variable: '--font-noto-sans' })
 const notoSerif = Noto_Serif({ subsets: ['latin', 'vietnamese'], variable: '--font-noto-serif' })
 
-const SITE_URL = 'https://kaylee-beauty.com'
 const SITE_NAME = 'Kaylee Beauty Studio'
 const SITE_DESCRIPTION =
   'Kaylee Beauty Studio — nối mi chuyên nghiệp, bảo hành 3 ngày, cùng các dịch vụ chăm sóc & thiết kế móng. Đặt lịch online dễ dàng.'
-const OG_IMAGE = '/images/logo/kaylee-logo-nau.png'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,13 +35,11 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: 'Kaylee Beauty Studio — Nối mi & Nail',
     description: SITE_DESCRIPTION,
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Kaylee Beauty Studio — Nối mi & Nail',
     description: SITE_DESCRIPTION,
-    images: [OG_IMAGE],
   },
   robots: { index: true, follow: true },
 }
@@ -54,7 +51,7 @@ const beautySalonJsonLd = {
   '@type': 'BeautySalon',
   name: SITE_NAME,
   url: SITE_URL,
-  image: `${SITE_URL}${OG_IMAGE}`,
+  image: `${SITE_URL}/opengraph-image`,
   description: SITE_DESCRIPTION,
   priceRange: '₫₫',
   address: {

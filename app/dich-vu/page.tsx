@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import DichVuClient from './dich-vu-client'
+import { SITE_URL } from '../../lib/site'
 import { fallbackServices, slugifyServiceName } from '../../lib/services'
 
-const SITE_URL = 'https://kaylee-beauty.com'
 
 export const metadata: Metadata = {
   title: 'Dịch vụ & Bảng giá',
@@ -13,7 +13,6 @@ export const metadata: Metadata = {
     title: 'Dịch vụ & Bảng giá | Kaylee Beauty Studio',
     description: 'Bảng giá nối mi, nail, sơn gel tại Kaylee Beauty Studio — bảo hành 3 ngày, đặt lịch online.',
     url: `${SITE_URL}/dich-vu`,
-    images: [{ url: '/images/logo/kaylee-logo-nau.png', width: 1200, height: 630, alt: 'Kaylee Beauty Studio' }],
   },
 }
 

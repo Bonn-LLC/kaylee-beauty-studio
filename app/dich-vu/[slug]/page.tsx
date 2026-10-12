@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { allServiceSlugs, fallbackServices, findServiceBySlug } from '../../../lib/services'
 import ServiceDetailClient from './service-detail-client'
-
-const SITE_URL = 'https://kaylee-beauty.com'
+import { SITE_URL } from '../../../lib/site'
 
 export async function generateStaticParams() {
   return allServiceSlugs(fallbackServices).map((slug) => ({ slug }))
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: `${SITE_URL}${url}`,
       images: service.image
         ? [{ url: service.image, alt: service.vi }]
-        : [{ url: '/images/logo/kaylee-logo-nau.png', width: 1200, height: 630, alt: 'Kaylee Beauty Studio' }],
+        : [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Kaylee Beauty Studio' }],
     },
   }
 }
