@@ -1,12 +1,16 @@
-'use client'
+"use client";
 
-import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Music2, RotateCcw } from 'lucide-react'
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Music2, RotateCcw } from "lucide-react";
 
-const TIKTOK_SCRIPT = 'https://www.tiktok.com/embed.js'
-const PROFILE_URL = 'https://www.tiktok.com/@kaylee.beautystu'
+const TIKTOK_SCRIPT = "https://www.tiktok.com/embed.js";
+const PROFILE_URL = "https://www.tiktok.com/@kaylee.beautystu";
 // Thumbnail dự phòng khi embed lỗi: 3 ảnh dịch vụ ghép kiểu lưới TikTok
-const THUMBS = ['/images/lashes/anime-douyin.jpg', '/images/lashes/fox-eyes.jpg', '/images/lashes/ulzang.jpg']
+const THUMBS = [
+  "/images/lashes/anime-douyin.jpg",
+  "/images/lashes/fox-eyes.jpg",
+  "/images/lashes/ulzang.jpg",
+];
 
 /**
  * Creator embed TikTok (@kaylee.beautystu) đặt sau section "Sản phẩm nổi bật".
@@ -20,43 +24,51 @@ const THUMBS = ['/images/lashes/anime-douyin.jpg', '/images/lashes/fox-eyes.jpg'
  * thumbnail + link sang TikTok.
  */
 export default function TikTokEmbed({ t }: { t: any }) {
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let cancelled = false
-    setFailed(false)
+    let cancelled = false;
+    setFailed(false);
     // Gỡ script cũ (nếu có) rồi nạp lại để quét blockquote vừa render
-    document.querySelector(`script[src="${TIKTOK_SCRIPT}"]`)?.remove()
-    const script = document.createElement('script')
-    script.src = TIKTOK_SCRIPT
-    script.async = true
-    document.body.appendChild(script)
+    document.querySelector(`script[src="${TIKTOK_SCRIPT}"]`)?.remove();
+    const script = document.createElement("script");
+    script.src = TIKTOK_SCRIPT;
+    script.async = true;
+    document.body.appendChild(script);
 
     const check = (round: number) => {
-      if (cancelled) return
-      const iframe = containerRef.current?.querySelector('blockquote.tiktok-embed iframe')
-      if (iframe && iframe.getBoundingClientRect().height > 240) return // embed đã tải tốt
-      if (round < 3) setTimeout(() => check(round + 1), 2500)
-      else setFailed(true)
-    }
-    const timer = setTimeout(() => check(0), 3500)
+      if (cancelled) return;
+      const iframe = containerRef.current?.querySelector(
+        "blockquote.tiktok-embed iframe",
+      );
+      if (iframe && iframe.getBoundingClientRect().height > 240) return; // embed đã tải tốt
+      if (round < 3) setTimeout(() => check(round + 1), 2500);
+      else setFailed(true);
+    };
+    const timer = setTimeout(() => check(0), 3500);
 
     return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [attempt])
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [attempt]);
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-20 lg:px-10">
-      <p className="text-xs font-bold tracking-[0.25em] text-camel-600">{t.home.tiktokEyebrow}</p>
-      <h2 className="mt-3 font-serif text-4xl text-camel-900 sm:text-5xl">{t.home.tiktokTitle}</h2>
-      <p className="mt-4 max-w-md text-sm leading-6 text-camel-700/75">{t.home.tiktokDesc}</p>
+      <p className="text-xs font-bold tracking-[0.25em] text-camel-600">
+        {t.home.tiktokEyebrow}
+      </p>
+      <h2 className="mt-3 font-serif text-4xl text-camel-900 sm:text-5xl">
+        {t.home.tiktokTitle}
+      </h2>
+      <p className="mt-4 max-w-md text-sm leading-6 text-camel-700/75">
+        {t.home.tiktokDesc}
+      </p>
 
       {failed ? (
-        <div className="mt-8 rounded-[2rem] border border-camel-200 bg-camel-100/40 p-5 sm:p-7">
+        <div className="mt-8 rounded-[2rem] border border-camel-200 p-5 sm:p-7">
           <a
             href={PROFILE_URL}
             target="_blank"
@@ -66,14 +78,22 @@ export default function TikTokEmbed({ t }: { t: any }) {
             <span className="grid shrink-0 grid-cols-3 gap-1.5 rounded-2xl border border-camel-200 bg-camel-50 p-1.5 shadow-sm transition group-hover:border-camel-400">
               {THUMBS.map((src) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="Kaylee Beauty Studio" className="h-24 w-[9.5vw] max-w-16 rounded-lg object-cover sm:h-28" loading="lazy" />
+                <img
+                  key={src}
+                  src={src}
+                  alt="Kaylee Beauty Studio"
+                  className="h-24 w-[9.5vw] max-w-16 rounded-lg object-cover sm:h-28"
+                  loading="lazy"
+                />
               ))}
             </span>
             <span className="min-w-0">
               <span className="inline-flex items-center gap-2 rounded-full bg-camel-800 px-3 py-1 text-xs font-bold tracking-wide text-camel-50">
                 <Music2 size={13} /> @kaylee.beautystu
               </span>
-              <span className="mt-3 block text-base font-semibold text-camel-900 sm:text-lg">{t.home.tiktokFallback}</span>
+              <span className="mt-3 block text-base font-semibold text-camel-900 sm:text-lg">
+                {t.home.tiktokFallback}
+              </span>
               <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-camel-800 px-5 py-2.5 text-sm font-semibold text-camel-50 transition group-hover:bg-camel-700">
                 {t.home.tiktokView} <ArrowUpRight size={15} />
               </span>
@@ -88,16 +108,23 @@ export default function TikTokEmbed({ t }: { t: any }) {
           </button>
         </div>
       ) : (
-        <div ref={containerRef} className="mt-8 flex justify-center rounded-[2rem] border border-camel-200 bg-camel-100/40 px-4 py-8 sm:px-8">
+        <div
+          ref={containerRef}
+          className="mt-8 flex justify-center rounded-[2rem] border border-camel-200 bg-camel-100/40 px-4 py-8 sm:px-8"
+        >
           <blockquote
             className="tiktok-embed"
             cite={PROFILE_URL}
             data-unique-id="kaylee.beautystu"
             data-embed-type="creator"
-            style={{ maxWidth: '780px', minWidth: '288px' }}
+            style={{ maxWidth: "780px", minWidth: "288px" }}
           >
             <section>
-              <a target="_blank" rel="noreferrer" href={`${PROFILE_URL}?refer=creator_embed`}>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={`${PROFILE_URL}?refer=creator_embed`}
+              >
                 @kaylee.beautystu
               </a>
             </section>
@@ -105,5 +132,5 @@ export default function TikTokEmbed({ t }: { t: any }) {
         </div>
       )}
     </section>
-  )
+  );
 }
