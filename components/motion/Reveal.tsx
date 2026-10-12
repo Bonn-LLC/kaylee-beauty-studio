@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { easeOutExpo } from './tokens';
+import { useSiteReady } from '../SitePreloader';
 
 type RevealProps = {
   children: ReactNode;
@@ -27,12 +28,13 @@ export default function Reveal({
   once = true,
 }: RevealProps) {
   const reduce = useReducedMotion();
+  const ready = useSiteReady();
   if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      whileInView={ready ? { opacity: 1, y: 0 } : undefined}
       viewport={{ once, amount: 0.2 }}
       transition={{ duration: 0.7, ease: easeOutExpo, delay }}
     >

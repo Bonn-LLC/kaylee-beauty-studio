@@ -27,6 +27,7 @@ import {
   type DaySlot,
 } from "../lib/booking";
 import TikTokEmbed from "../components/TikTokEmbed";
+import { useInitialLoadTask, useSiteReady } from "../components/SitePreloader";
 import { SiteHeader, SiteFooter } from "./components/chrome";
 import { motion, AnimatePresence } from "motion/react";
 import type { Variants } from "motion/react";
@@ -56,7 +57,7 @@ export const fadeUp: Variants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: easeOutExpo },
+    transition: { duration: 1, ease: easeOutExpo },
   },
 };
 const LashPhotoModal = dynamic(() => import("../components/LashPhotoModal"), {
@@ -113,11 +114,18 @@ function refreshServiceCatalog(): Promise<void> {
 const catalogListeners = new Set<() => void>();
 export function useServiceCatalog() {
   const [, setTick] = useState(0);
+  const [pending, setPending] = useState(true);
+  useInitialLoadTask(pending);
   useEffect(() => {
+    let active = true;
     const bump = () => setTick((t) => t + 1);
     catalogListeners.add(bump);
-    refreshServiceCatalog().then(() => catalogListeners.forEach((fn) => fn()));
+    refreshServiceCatalog().then(() => {
+      catalogListeners.forEach((fn) => fn());
+      if (active) setPending(false);
+    });
     return () => {
+      active = false;
       catalogListeners.delete(bump);
     };
   }, []);
@@ -155,6 +163,7 @@ export default function Home() {
 }
 
 function HomeView({ t, locale, go }: any) {
+  const ready = useSiteReady();
   return (
     <main>
       <section className="relative overflow-hidden">
@@ -170,11 +179,11 @@ function HomeView({ t, locale, go }: any) {
           <motion.div
             className="max-w-xl"
             initial="hidden"
-            animate="show"
+            animate={ready ? "show" : "hidden"}
             variants={{
               hidden: {},
               show: {
-                transition: { staggerChildren: 0.1, delayChildren: 0.1 },
+                transition: { staggerChildren: 0.18, delayChildren: 0.1 },
               },
             }}
           >
@@ -215,7 +224,11 @@ function HomeView({ t, locale, go }: any) {
           <motion.div
             className="relative"
             initial={{ opacity: 0, y: 36, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={
+              ready
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: 36, scale: 0.97 }
+            }
             transition={{ ...springSoft, delay: 0.35 }}
           >
             <div className="absolute -bottom-5 -left-5 hidden h-28 w-28 rounded-full border border-camel-300 md:block" />
@@ -386,22 +399,22 @@ function HomeView({ t, locale, go }: any) {
       </section>
       <section className="mx-5 mb-20 overflow-hidden rounded-[2rem] bg-camel-800 px-7 py-16 text-center text-camel-50 lg:mx-auto lg:max-w-7xl">
         <Reveal>
-        <img
-          src="/images/logo/kaylee-logo-trang.png"
-          alt="Kaylee Beauty Studio"
-          className="mx-auto h-12 w-auto"
-        />
-        <h2 className="mx-auto mt-5 max-w-2xl font-serif text-4xl leading-tight sm:text-5xl">
-          {t.home.ctaTitle}
-        </h2>
-        <p className="mx-auto mt-5 text-camel-200">{t.home.ctaDesc}</p>
-        <Pressable
-          onClick={() => go("appointment")}
-          className="mt-8 rounded-full bg-camel-300 px-7 py-4 text-sm font-bold text-camel-900 transition-colors hover:bg-camel-200"
-        >
-          {t.navigation.bookNow}
-          <ArrowRight className="ml-2 inline" size={16} />
-        </Pressable>
+          <img
+            src="/images/logo/kaylee-logo-trang.png"
+            alt="Kaylee Beauty Studio"
+            className="mx-auto h-12 w-auto"
+          />
+          <h2 className="mx-auto mt-5 max-w-2xl font-serif text-4xl leading-tight sm:text-5xl">
+            {t.home.ctaTitle}
+          </h2>
+          <p className="mx-auto mt-5 text-camel-200">{t.home.ctaDesc}</p>
+          <Pressable
+            onClick={() => go("appointment")}
+            className="mt-8 rounded-full bg-camel-300 px-7 py-4 text-sm font-bold text-camel-900 transition-colors hover:bg-camel-200"
+          >
+            {t.navigation.bookNow}
+            <ArrowRight className="ml-2 inline" size={16} />
+          </Pressable>
         </Reveal>
       </section>
     </main>
@@ -669,10 +682,7 @@ function ServicePicker({
           </button>
         ))}
       </div>
-      <motion.div
-        layout
-        className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3"
-      >
+      <motion.div layout className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {services.map(({ service, index }) => (
             <motion.div
@@ -701,27 +711,27 @@ function ServicePicker({
             {locale === "vi" ? "Đã chọn:" : "Selected:"}
           </span>
           <AnimatePresence mode="popLayout">
-          {selected.map((index) => (
-            <motion.button
-              type="button"
-              key={index}
-              layout
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={springSnappy}
-              onClick={() => onSelect(index)}
-              aria-label={`${locale === "vi" ? "Bỏ chọn" : "Remove"} ${locale === "vi" ? serviceCatalog[index].vi : serviceCatalog[index].en}`}
-              className="flex items-center gap-1.5 rounded-full bg-camel-800 py-1 pl-2.5 pr-2 text-[11px] font-semibold text-camel-50 transition-colors hover:bg-camel-700"
-            >
-              <span className="max-w-[160px] truncate sm:max-w-[220px]">
-                {locale === "vi"
-                  ? serviceCatalog[index].vi
-                  : serviceCatalog[index].en}
-              </span>
-              <X size={11} className="text-camel-300" />
-            </motion.button>
-          ))}
+            {selected.map((index) => (
+              <motion.button
+                type="button"
+                key={index}
+                layout
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={springSnappy}
+                onClick={() => onSelect(index)}
+                aria-label={`${locale === "vi" ? "Bỏ chọn" : "Remove"} ${locale === "vi" ? serviceCatalog[index].vi : serviceCatalog[index].en}`}
+                className="flex items-center gap-1.5 rounded-full bg-camel-800 py-1 pl-2.5 pr-2 text-[11px] font-semibold text-camel-50 transition-colors hover:bg-camel-700"
+              >
+                <span className="max-w-[160px] truncate sm:max-w-[220px]">
+                  {locale === "vi"
+                    ? serviceCatalog[index].vi
+                    : serviceCatalog[index].en}
+                </span>
+                <X size={11} className="text-camel-300" />
+              </motion.button>
+            ))}
           </AnimatePresence>
         </div>
       )}
@@ -1129,12 +1139,12 @@ export function AppointmentView({ t, locale, go }: any) {
               >
                 <Check size={28} />
               </motion.span>
-            <h2 className="mt-6 font-serif text-4xl text-camel-900">
-              {t.appointment.success}
-            </h2>
-            <p className="mt-4 leading-7 text-camel-700/80">
-              {t.appointment.successDesc}
-            </p>
+              <h2 className="mt-6 font-serif text-4xl text-camel-900">
+                {t.appointment.success}
+              </h2>
+              <p className="mt-4 leading-7 text-camel-700/80">
+                {t.appointment.successDesc}
+              </p>
               <Pressable
                 onClick={() => go("home")}
                 className="mt-7 rounded-full bg-camel-800 px-7 py-4 text-sm font-semibold text-camel-50 transition-colors hover:bg-camel-700"
@@ -1161,6 +1171,8 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
     Record<string, { closed: boolean; remaining: number; slots: DaySlot[] }>
   >({});
   const [loadError, setLoadError] = useState(false);
+  const [initialPending, setInitialPending] = useState(true);
+  useInitialLoadTask(initialPending);
   const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
   const dayInfo = days[date] ?? null;
   const slots: DaySlot[] = dayInfo && !dayInfo.closed ? dayInfo.slots : [];
@@ -1178,6 +1190,9 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
       })
       .catch(() => {
         if (alive) setLoadError(true);
+      })
+      .finally(() => {
+        if (alive) setInitialPending(false);
       });
     return () => {
       alive = false;

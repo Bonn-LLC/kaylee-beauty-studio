@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import { motion, useReducedMotion } from 'motion/react';
-import type { ReactNode } from 'react';
-import { easeOutExpo } from './tokens';
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+import { easeOutExpo } from "./tokens";
+import { useSiteReady } from "../SitePreloader";
 
 type GroupProps = {
   children: ReactNode;
@@ -17,14 +18,20 @@ type GroupProps = {
  * Grid/list hiện dần từng item nối đuôi nhau khi cuộn tới.
  * Dùng kèm <StaggerItem> cho từng phần tử con.
  */
-export function StaggerGroup({ children, className, delay = 0, gap = 0.08 }: GroupProps) {
+export function StaggerGroup({
+  children,
+  className,
+  delay = 0,
+  gap = 0.14,
+}: GroupProps) {
   const reduce = useReducedMotion();
+  const ready = useSiteReady();
   if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
       initial="hidden"
-      whileInView="show"
+      whileInView={ready ? "show" : undefined}
       viewport={{ once: true, amount: 0.12 }}
       variants={{
         hidden: {},
@@ -53,7 +60,7 @@ export function StaggerItem({ children, className, y = 26 }: ItemProps) {
         show: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.65, ease: easeOutExpo },
+          transition: { duration: 0.9, ease: easeOutExpo },
         },
       }}
     >

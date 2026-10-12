@@ -6,14 +6,14 @@ import type { Transition } from "motion/react";
 /** Spring mềm cho entrance / hover lift — cảm giác "buttery" */
 export const springSoft: Transition = {
   type: "spring",
-  stiffness: 170,
-  damping: 22,
+  stiffness: 110,
+  damping: 30,
 };
 
 /** Spring nhanh, nảy nhẹ cho feedback tương tác (tap, chọn ngày, chip) */
 export const springSnappy: Transition = {
   type: "spring",
-  stiffness: 380,
+  stiffness: 220,
   damping: 26,
 };
 
