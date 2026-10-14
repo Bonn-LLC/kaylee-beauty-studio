@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { allServiceSlugs, fallbackServices } from '../lib/services'
-
-const SITE_URL = 'https://kaylee-beauty.com'
+import { SITE_URL } from '../lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
