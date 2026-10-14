@@ -34,7 +34,7 @@ export default async function OgImage() {
           fontFamily: 'Noto Sans',
         }}
       >
-        <div style={{ fontFamily: 'Noto Serif', fontWeight: 700, fontSize: 128, lineHeight: 1 }}>
+        <div style={{ display: 'flex', fontFamily: 'Noto Serif', fontWeight: 700, fontSize: 128, lineHeight: 1 }}>
           Kaylee<span style={{ color: '#d6b48f' }}>.</span>
         </div>
         <div style={{ marginTop: 20, fontSize: 30, letterSpacing: 18, color: '#d6b48f' }}>
