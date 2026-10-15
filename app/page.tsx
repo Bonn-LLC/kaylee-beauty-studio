@@ -644,6 +644,7 @@ export function ServiceGroups({
     </div>
   );
 }
+
 function ServicePicker({
   locale,
   selected,
@@ -667,91 +668,64 @@ function ServicePicker({
             key={category}
             onClick={() => setActiveCategory(category)}
             aria-pressed={category === activeCategory}
-            className={`relative rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${category === activeCategory ? "text-camel-50" : "border border-camel-200 bg-camel-50 text-camel-700 hover:border-camel-500 hover:bg-camel-100"}`}
+            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${category === activeCategory ? "bg-camel-800 text-camel-50 shadow-sm" : "border border-camel-200 bg-camel-50 text-camel-700 hover:border-camel-500 hover:bg-camel-100"}`}
           >
-            {category === activeCategory && (
-              <motion.span
-                layoutId="picker-pill"
-                className="absolute inset-0 rounded-full bg-camel-800 shadow-sm"
-                transition={springSnappy}
-              />
-            )}
-            <span className="relative z-10">
-              {categoryLabel(category, locale)}
-            </span>
+            {categoryLabel(category, locale)}
           </button>
         ))}
       </div>
-      <motion.div layout className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <AnimatePresence mode="popLayout">
-          {services.map(({ service, index }) => (
-            <motion.div
-              key={service.vi}
-              layout
-              initial={{ opacity: 0, scale: 0.92, y: 18 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              transition={springSoft}
-            >
-              <ServiceCard
-                service={service}
-                locale={locale}
-                compact
-                active={selected.includes(index)}
-                onSelect={() => onSelect(index)}
-                onPreview={service.image ? () => setPreview(index) : undefined}
-              />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {services.map(({ service, index }) => (
+          <ServiceCard
+            key={service.vi}
+            service={service}
+            locale={locale}
+            compact
+            active={selected.includes(index)}
+            onSelect={() => onSelect(index)}
+            onPreview={service.image ? () => setPreview(index) : undefined}
+          />
+        ))}
+      </div>
       {selected.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-camel-200 pt-4">
           <span className="text-[11px] font-semibold text-camel-600">
             {locale === "vi" ? "Đã chọn:" : "Selected:"}
           </span>
-          <AnimatePresence mode="popLayout">
-            {selected.map((index) => (
-              <motion.button
-                type="button"
-                key={index}
-                layout
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={springSnappy}
-                onClick={() => onSelect(index)}
-                aria-label={`${locale === "vi" ? "Bỏ chọn" : "Remove"} ${locale === "vi" ? serviceCatalog[index].vi : serviceCatalog[index].en}`}
-                className="flex items-center gap-1.5 rounded-full bg-camel-800 py-1 pl-2.5 pr-2 text-[11px] font-semibold text-camel-50 transition-colors hover:bg-camel-700"
-              >
-                <span className="max-w-[160px] truncate sm:max-w-[220px]">
-                  {locale === "vi"
-                    ? serviceCatalog[index].vi
-                    : serviceCatalog[index].en}
-                </span>
-                <X size={11} className="text-camel-300" />
-              </motion.button>
-            ))}
-          </AnimatePresence>
+          {selected.map((index) => (
+            <button
+              type="button"
+              key={index}
+              onClick={() => onSelect(index)}
+              aria-label={`${locale === "vi" ? "Bỏ chọn" : "Remove"} ${locale === "vi" ? serviceCatalog[index].vi : serviceCatalog[index].en}`}
+              className="flex items-center gap-1.5 rounded-full bg-camel-800 py-1 pl-2.5 pr-2 text-[11px] font-semibold text-camel-50 transition-colors hover:bg-camel-700"
+            >
+              <span className="max-w-[160px] truncate sm:max-w-[220px]">
+                {locale === "vi"
+                  ? serviceCatalog[index].vi
+                  : serviceCatalog[index].en}
+              </span>
+              <X size={11} className="text-camel-300" />
+            </button>
+          ))}
         </div>
       )}
-      <AnimatePresence>
-        {preview !== null && (
-          <LashPhotoModal
-            service={serviceCatalog[preview]}
-            locale={locale}
-            selected={selected.includes(preview)}
-            onToggleSelect={() => {
-              onSelect(preview);
-              setPreview(null);
-            }}
-            onClose={() => setPreview(null)}
-          />
-        )}
-      </AnimatePresence>
+      {preview !== null && (
+        <LashPhotoModal
+          service={serviceCatalog[preview]}
+          locale={locale}
+          selected={selected.includes(preview)}
+          onToggleSelect={() => {
+            onSelect(preview);
+            setPreview(null);
+          }}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </div>
   );
 }
+
 function ProductCard({ name, image, price, label, button }: any) {
   return (
     <motion.article
