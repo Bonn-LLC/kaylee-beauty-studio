@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Noto_Sans, Noto_Serif } from 'next/font/google'
 import './globals.css'
@@ -88,5 +87,5 @@ const beautySalonJsonLd = {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi" className={`${notoSans.variable} ${notoSerif.variable} bg-camel-50`}><body className="antialiased"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(beautySalonJsonLd) }} /><SitePreloader>{children}</SitePreloader>{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
+  return <html lang="vi" className={`${notoSans.variable} ${notoSerif.variable} bg-camel-50`}><body className="antialiased"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(beautySalonJsonLd) }} /><SitePreloader>{children}</SitePreloader></body></html>
 }
