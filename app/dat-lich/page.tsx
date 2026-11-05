@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/dat-lich' },
   openGraph: {
     title: 'Đặt lịch | Kaylee Beauty Studio',
-    description: 'Đặt lịch nối mi, nail online tại Kaylee Beauty Studio — nhanh chóng, bảo hành 3 ngày.',
+    description:
+      'Đặt lịch nối mi, nail online tại Kaylee Beauty Studio — nhanh chóng, bảo hành 3 ngày.',
     url: `${SITE_URL}/dat-lich`,
   },
 }

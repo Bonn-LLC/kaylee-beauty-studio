@@ -1,8 +1,8 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import {
   ArrowRight,
   CalendarDays,
@@ -15,9 +15,9 @@ import {
   Sparkles,
   ZoomIn,
   X,
-} from "lucide-react";
-import vi from "../messages/vi.json";
-import en from "../messages/en.json";
+} from 'lucide-react'
+import vi from '../messages/vi.json'
+import en from '../messages/en.json'
 import {
   formatPriceVnd,
   isValidPhone,
@@ -25,32 +25,28 @@ import {
   parsePriceVnd,
   todayDateString,
   type DaySlot,
-} from "../lib/booking";
-import TikTokEmbed from "../components/TikTokEmbed";
-import { useLocale } from "../components/LocaleProvider";
-import { useInitialLoadTask, useSiteReady } from "../components/SitePreloader";
-import { SiteHeader, SiteFooter } from "./components/chrome";
-import { motion, AnimatePresence } from "motion/react";
-import type { Variants } from "motion/react";
-import Reveal from "../components/motion/Reveal";
-import { StaggerGroup, StaggerItem } from "../components/motion/Stagger";
-import Pressable from "../components/motion/Pressable";
-import {
-  springSoft,
-  springSnappy,
-  easeOutExpo,
-} from "../components/motion/tokens";
+} from '../lib/booking'
+import TikTokEmbed from '../components/TikTokEmbed'
+import { useLocale } from '../components/LocaleProvider'
+import { useInitialLoadTask, useSiteReady } from '../components/SitePreloader'
+import { SiteHeader, SiteFooter } from './components/chrome'
+import { motion, AnimatePresence } from 'motion/react'
+import type { Variants } from 'motion/react'
+import Reveal from '../components/motion/Reveal'
+import { StaggerGroup, StaggerItem } from '../components/motion/Stagger'
+import Pressable from '../components/motion/Pressable'
+import { springSoft, springSnappy, easeOutExpo } from '../components/motion/tokens'
 import {
   fallbackServices,
   fallbackCategories,
   categoryLabel,
   type Locale,
   type Service,
-} from "../lib/services";
+} from '../lib/services'
 
-export type View = "home" | "products" | "appointment";
-export type { Locale } from "../lib/services";
-export const copy = { vi, en };
+export type View = 'home' | 'products' | 'appointment'
+export type { Locale } from '../lib/services'
+export const copy = { vi, en }
 
 // Variants entrance dùng chung — khai báo 1 lần để mọi section nhất quán
 export const fadeUp: Variants = {
@@ -60,40 +56,40 @@ export const fadeUp: Variants = {
     y: 0,
     transition: { duration: 1, ease: easeOutExpo },
   },
-};
-const LashPhotoModal = dynamic(() => import("../components/LashPhotoModal"), {
+}
+const LashPhotoModal = dynamic(() => import('../components/LashPhotoModal'), {
   ssr: false,
   loading: () => (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-camel-900/60 p-4 backdrop-blur-sm">
       <div className="h-72 w-full max-w-xl animate-pulse rounded-[2rem] bg-camel-100" />
     </div>
   ),
-});
+})
 const images = {
-  hero: "/images/impressive_product/heros.png",
+  hero: '/images/impressive_product/heros.png',
   products: [
-    "/images/impressive_product/product_1.png",
-    "/images/impressive_product/product_2.png",
-    "/images/impressive_product/product_3.png",
-    "/images/impressive_product/product_4.png",
+    '/images/impressive_product/product_1.png',
+    '/images/impressive_product/product_2.png',
+    '/images/impressive_product/product_3.png',
+    '/images/impressive_product/product_4.png',
   ],
-};
+}
 // Catalog được nạp từ DB (admin quản lý tại app kaylee-admin) — dữ liệu dưới đây chỉ là fallback khi API lỗi
-export let serviceCatalog: Service[] = [...fallbackServices];
-export let serviceCategories: string[] = [...fallbackCategories];
+export let serviceCatalog: Service[] = [...fallbackServices]
+export let serviceCategories: string[] = [...fallbackCategories]
 
-let catalogFetchPromise: Promise<void> | null = null;
+let catalogFetchPromise: Promise<void> | null = null
 function refreshServiceCatalog(): Promise<void> {
   if (!catalogFetchPromise) {
-    catalogFetchPromise = fetch("/api/services")
+    catalogFetchPromise = fetch('/api/services')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!data) return;
-        const cats = data.categories ?? [];
-        const mapped: Service[] = [];
-        const names: string[] = [];
+        if (!data) return
+        const cats = data.categories ?? []
+        const mapped: Service[] = []
+        const names: string[] = []
         for (const c of cats) {
-          names.push(c.name);
+          names.push(c.name)
           for (const s of c.services ?? [])
             mapped.push({
               vi: s.vi,
@@ -101,70 +97,68 @@ function refreshServiceCatalog(): Promise<void> {
               price: s.price,
               category: c.name,
               image: s.image ?? undefined,
-            });
+            })
         }
         if (mapped.length > 0) {
-          serviceCatalog = mapped;
-          serviceCategories = names;
+          serviceCatalog = mapped
+          serviceCategories = names
         }
       })
-      .catch(() => {});
+      .catch(() => {})
   }
-  return catalogFetchPromise;
+  return catalogFetchPromise
 }
-const catalogListeners = new Set<() => void>();
+const catalogListeners = new Set<() => void>()
 export function useServiceCatalog() {
-  const [, setTick] = useState(0);
-  const [pending, setPending] = useState(true);
-  useInitialLoadTask(pending);
+  const [, setTick] = useState(0)
+  const [pending, setPending] = useState(true)
+  useInitialLoadTask(pending)
   useEffect(() => {
-    let active = true;
-    const bump = () => setTick((t) => t + 1);
-    catalogListeners.add(bump);
+    let active = true
+    const bump = () => setTick((t) => t + 1)
+    catalogListeners.add(bump)
     refreshServiceCatalog().then(() => {
-      catalogListeners.forEach((fn) => fn());
-      if (active) setPending(false);
-    });
+      catalogListeners.forEach((fn) => fn())
+      if (active) setPending(false)
+    })
     return () => {
-      active = false;
-      catalogListeners.delete(bump);
-    };
-  }, []);
+      active = false
+      catalogListeners.delete(bump)
+    }
+  }, [])
 }
 const categoryNotes: Partial<Record<string, { vi: string; en: string }>> = {
-  "Style Tự Nhiên": {
-    vi: "Tất cả các loại mi đều được sử dụng mi lông thỏ",
-    en: "All lash styles are done with rabbit-fur lashes",
+  'Style Tự Nhiên': {
+    vi: 'Tất cả các loại mi đều được sử dụng mi lông thỏ',
+    en: 'All lash styles are done with rabbit-fur lashes',
   },
-};
+}
 
 function groupedServices() {
   return serviceCategories.map((category) => ({
     category,
     services: serviceCatalog.filter((service) => service.category === category),
-  }));
+  }))
 }
 
 export default function Home() {
-  const { locale, setLocale, localeHref } = useLocale();
-  const router = useRouter();
-  const t = copy[locale];
-  useServiceCatalog();
+  const { locale, setLocale, localeHref } = useLocale()
+  const router = useRouter()
+  const t = copy[locale]
+  useServiceCatalog()
   const go = (next: View) =>
-    router.push(
-      localeHref(next === "home" ? "/" : next === "products" ? "/dich-vu" : "/dat-lich"),
-    );
+    router.push(localeHref(next === 'home' ? '/' : next === 'products' ? '/dich-vu' : '/dat-lich'))
   return (
     <div className="min-h-screen bg-camel-50 text-camel-900">
       <SiteHeader t={t} locale={locale} onLocaleChange={setLocale} />
       <HomeView t={t} locale={locale} go={go} />
       <SiteFooter t={t} />
     </div>
-  );
+  )
 }
 
 function HomeView({ t, locale, go }: any) {
-  const ready = useSiteReady();
+  const ready = useSiteReady()
   return (
     <main>
       <section className="relative overflow-hidden">
@@ -180,7 +174,7 @@ function HomeView({ t, locale, go }: any) {
           <motion.div
             className="max-w-xl"
             initial="hidden"
-            animate={ready ? "show" : "hidden"}
+            animate={ready ? 'show' : 'hidden'}
             variants={{
               hidden: {},
               show: {
@@ -208,14 +202,14 @@ function HomeView({ t, locale, go }: any) {
             </motion.p>
             <motion.div variants={fadeUp} className="mt-9 flex flex-wrap gap-3">
               <Pressable
-                onClick={() => go("appointment")}
+                onClick={() => go('appointment')}
                 className="rounded-full bg-camel-800 px-6 py-4 text-sm font-semibold text-camel-50 transition-colors hover:bg-camel-700"
               >
                 {t.navigation.bookNow}
                 <ArrowRight className="ml-2 inline" size={16} />
               </Pressable>
               <Pressable
-                onClick={() => go("products")}
+                onClick={() => go('products')}
                 className="rounded-full border border-camel-300 bg-camel-100 px-6 py-4 text-sm font-semibold text-camel-800 transition-colors hover:bg-camel-200"
               >
                 {t.home.explore}
@@ -225,11 +219,7 @@ function HomeView({ t, locale, go }: any) {
           <motion.div
             className="relative"
             initial={{ opacity: 0, y: 36, scale: 0.97 }}
-            animate={
-              ready
-                ? { opacity: 1, y: 0, scale: 1 }
-                : { opacity: 0, y: 36, scale: 0.97 }
-            }
+            animate={ready ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 36, scale: 0.97 }}
             transition={{ ...springSoft, delay: 0.35 }}
           >
             <div className="absolute -bottom-5 -left-5 hidden h-28 w-28 rounded-full border border-camel-300 md:block" />
@@ -241,13 +231,11 @@ function HomeView({ t, locale, go }: any) {
             <motion.div
               className="absolute bottom-5 left-5 rounded-2xl bg-camel-50/90 px-5 py-4 backdrop-blur"
               animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
             >
               <p className="font-serif text-2xl text-camel-800">01</p>
               <p className="text-xs tracking-wide text-camel-600">
-                {locale === "vi"
-                  ? "Không gian tinh tế"
-                  : "A refined experience"}
+                {locale === 'vi' ? 'Không gian tinh tế' : 'A refined experience'}
               </p>
             </motion.div>
           </motion.div>
@@ -256,7 +244,7 @@ function HomeView({ t, locale, go }: any) {
       <section className="border-y border-camel-200 bg-camel-100/60">
         <div className="mx-auto max-w-7xl px-5 py-20 lg:px-10">
           <SectionHeader
-            eyebrow={locale === "vi" ? "DỊCH VỤ NỔI BẬT" : "FEATURED SERVICES"}
+            eyebrow={locale === 'vi' ? 'DỊCH VỤ NỔI BẬT' : 'FEATURED SERVICES'}
             title={t.home.services}
           />
           <StaggerGroup className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -265,16 +253,12 @@ function HomeView({ t, locale, go }: any) {
                 key={service.vi}
                 className="overflow-hidden rounded-2xl border border-camel-200 bg-camel-50 transition-colors hover:border-camel-500 hover:shadow-sm"
               >
-                <motion.div
-                  className="h-full"
-                  whileHover={{ y: -5 }}
-                  transition={springSoft}
-                >
+                <motion.div className="h-full" whileHover={{ y: -5 }} transition={springSoft}>
                   {service.image && (
                     <div className="aspect-[4/3] overflow-hidden">
                       <img
                         src={service.image}
-                        alt={locale === "vi" ? service.vi : service.en}
+                        alt={locale === 'vi' ? service.vi : service.en}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                       />
@@ -285,7 +269,7 @@ function HomeView({ t, locale, go }: any) {
                       {categoryLabel(service.category, locale)}
                     </p>
                     <h3 className="mt-2 font-serif text-xl font-semibold text-camel-900">
-                      {locale === "vi" ? service.vi : service.en}
+                      {locale === 'vi' ? service.vi : service.en}
                     </h3>
                     <p className="mt-2 text-sm font-bold text-camel-700">
                       {formatPriceVnd(service.price)}
@@ -296,10 +280,10 @@ function HomeView({ t, locale, go }: any) {
             ))}
           </StaggerGroup>
           <button
-            onClick={() => go("products")}
+            onClick={() => go('products')}
             className="mt-8 text-xs font-bold uppercase tracking-wider text-camel-700 underline underline-offset-4"
           >
-            {locale === "vi" ? "Xem toàn bộ dịch vụ" : "View all services"}{" "}
+            {locale === 'vi' ? 'Xem toàn bộ dịch vụ' : 'View all services'}{' '}
             <ArrowRight className="ml-1 inline" size={13} />
           </button>
         </div>
@@ -322,11 +306,7 @@ function HomeView({ t, locale, go }: any) {
           <StaggerGroup className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {images.products.map((image) => (
               <StaggerItem key={image}>
-                <ProductCard
-                  name={image}
-                  image={image}
-                  button={t.products.view}
-                />
+                <ProductCard name={image} image={image} button={t.products.view} />
               </StaggerItem>
             ))}
           </StaggerGroup>
@@ -348,34 +328,30 @@ function HomeView({ t, locale, go }: any) {
         </div>
         <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-10">
           <SectionHeader
-            eyebrow={locale === "vi" ? "KHÁCH HÀNG NÓI GÌ" : "CLIENT LOVE"}
-            title={
-              locale === "vi"
-                ? "Những lời yêu thương từ khách hàng"
-                : "Loved by our clients"
-            }
+            eyebrow={locale === 'vi' ? 'KHÁCH HÀNG NÓI GÌ' : 'CLIENT LOVE'}
+            title={locale === 'vi' ? 'Những lời yêu thương từ khách hàng' : 'Loved by our clients'}
             desc={
-              locale === "vi"
-                ? "Một vài đánh giá 5 sao gần đây từ Google."
-                : "Recent 5-star reviews from Google."
+              locale === 'vi'
+                ? 'Một vài đánh giá 5 sao gần đây từ Google.'
+                : 'Recent 5-star reviews from Google.'
             }
           />
           <StaggerGroup className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               {
-                name: "Tuyết Ngân Cao",
-                time: "3 tháng trước",
-                text: "Mình làm bên này nhiều lần rồi, lần nào dịch vụ cũng tốt như lần đầu mình đến. Nhân viên nhiệt tình, làm kỹ chỉnh chu và giá tốt.",
+                name: 'Tuyết Ngân Cao',
+                time: '3 tháng trước',
+                text: 'Mình làm bên này nhiều lần rồi, lần nào dịch vụ cũng tốt như lần đầu mình đến. Nhân viên nhiệt tình, làm kỹ chỉnh chu và giá tốt.',
               },
               {
-                name: "Hân Trúc",
-                time: "8 tháng trước",
-                text: "Bạn làm nail cho mình siêu siêu kỹ, tư vấn nhiệt tình với dễ thương. Mẫu thì ưng quá ưng.",
+                name: 'Hân Trúc',
+                time: '8 tháng trước',
+                text: 'Bạn làm nail cho mình siêu siêu kỹ, tư vấn nhiệt tình với dễ thương. Mẫu thì ưng quá ưng.',
               },
               {
-                name: "Ánh Trần",
-                time: "7 tháng trước",
-                text: "Mình làm nails ở tiệm lần đầu rất hài lòng. Nhân viên tư vấn kỹ, làm nhẹ tay và rất tỉ mỉ.",
+                name: 'Ánh Trần',
+                time: '7 tháng trước',
+                text: 'Mình làm nails ở tiệm lần đầu rất hài lòng. Nhân viên tư vấn kỹ, làm nhẹ tay và rất tỉ mỉ.',
               },
             ].map((review) => (
               <StaggerItem
@@ -386,12 +362,8 @@ function HomeView({ t, locale, go }: any) {
                   <span className="text-camel-700">★★★★★</span>
                   <span className="text-xs text-camel-500">{review.time}</span>
                 </div>
-                <p className="mt-4 text-sm leading-6 text-camel-700">
-                  “{review.text}”
-                </p>
-                <p className="mt-5 text-sm font-semibold text-camel-900">
-                  {review.name}
-                </p>
+                <p className="mt-4 text-sm leading-6 text-camel-700">“{review.text}”</p>
+                <p className="mt-5 text-sm font-semibold text-camel-900">{review.name}</p>
                 <p className="mt-1 text-xs text-camel-500">Google review</p>
               </StaggerItem>
             ))}
@@ -410,7 +382,7 @@ function HomeView({ t, locale, go }: any) {
           </h2>
           <p className="mx-auto mt-5 text-camel-200">{t.home.ctaDesc}</p>
           <Pressable
-            onClick={() => go("appointment")}
+            onClick={() => go('appointment')}
             className="mt-8 rounded-full bg-camel-300 px-7 py-4 text-sm font-bold text-camel-900 transition-colors hover:bg-camel-200"
           >
             {t.navigation.bookNow}
@@ -419,25 +391,17 @@ function HomeView({ t, locale, go }: any) {
         </Reveal>
       </section>
     </main>
-  );
+  )
 }
 
 function SectionHeader({ eyebrow, title, desc }: any) {
   return (
     <Reveal>
-      <p className="text-xs font-bold tracking-[0.25em] text-camel-600">
-        {eyebrow}
-      </p>
-      <h2 className="mt-3 font-serif text-4xl text-camel-900 sm:text-5xl">
-        {title}
-      </h2>
-      {desc && (
-        <p className="mt-4 max-w-md text-sm leading-6 text-[lab(13 24.71 12.57)]">
-          {desc}
-        </p>
-      )}
+      <p className="text-xs font-bold tracking-[0.25em] text-camel-600">{eyebrow}</p>
+      <h2 className="mt-3 font-serif text-4xl text-camel-900 sm:text-5xl">{title}</h2>
+      {desc && <p className="mt-4 max-w-md text-sm leading-6 text-[lab(13 24.71 12.57)]">{desc}</p>}
     </Reveal>
-  );
+  )
 }
 
 export function ServiceCard({
@@ -448,25 +412,24 @@ export function ServiceCard({
   onSelect,
   onPreview,
 }: {
-  service: Service;
-  locale: Locale;
-  compact?: boolean;
-  active?: boolean;
-  onSelect?: () => void;
-  onPreview?: () => void;
+  service: Service
+  locale: Locale
+  compact?: boolean
+  active?: boolean
+  onSelect?: () => void
+  onPreview?: () => void
 }) {
-  const mainAction = onSelect ?? onPreview;
-  const serviceName = locale === "vi" ? service.vi : service.en;
-  const viewPhotoLabel = locale === "vi" ? "Xem ảnh" : "View photo";
-  const viewPhotoHint =
-    locale === "vi" ? "Bấm để xem ảnh rõ hơn" : "Click to view photo";
+  const mainAction = onSelect ?? onPreview
+  const serviceName = locale === 'vi' ? service.vi : service.en
+  const viewPhotoLabel = locale === 'vi' ? 'Xem ảnh' : 'View photo'
+  const viewPhotoHint = locale === 'vi' ? 'Bấm để xem ảnh rõ hơn' : 'Click to view photo'
   // Phương án A: thẻ dọc — ảnh trên, tên + giá bên dưới
   if (service.image && onPreview) {
     return (
       <motion.div
         whileHover={{ y: -5 }}
         transition={springSoft}
-        className={`group relative overflow-hidden rounded-2xl border transition-colors ${active ? "border-camel-700 bg-camel-100 shadow-md" : "border-camel-200 bg-camel-50 hover:border-camel-500 hover:shadow-sm"}`}
+        className={`group relative overflow-hidden rounded-2xl border transition-colors ${active ? 'border-camel-700 bg-camel-100 shadow-md' : 'border-camel-200 bg-camel-50 hover:border-camel-500 hover:shadow-sm'}`}
       >
         {active && (
           <motion.span
@@ -500,25 +463,23 @@ export function ServiceCard({
           type="button"
           onClick={mainAction}
           aria-pressed={onSelect ? active : undefined}
-          className={`flex w-full flex-col gap-1 p-4 text-left ${mainAction ? "cursor-pointer" : "cursor-default"}`}
+          className={`flex w-full flex-col gap-1 p-4 text-left ${mainAction ? 'cursor-pointer' : 'cursor-default'}`}
         >
           <span
-            className={`font-serif ${compact ? "text-[15px]" : "text-lg"} font-semibold leading-snug text-camel-900`}
+            className={`font-serif ${compact ? 'text-[15px]' : 'text-lg'} font-semibold leading-snug text-camel-900`}
           >
             {serviceName}
           </span>
-          <span className="text-sm font-bold text-camel-700">
-            {formatPriceVnd(service.price)}
-          </span>
+          <span className="text-sm font-bold text-camel-700">{formatPriceVnd(service.price)}</span>
         </button>
       </motion.div>
-    );
+    )
   }
   return (
     <motion.div
       whileHover={{ y: -5 }}
       transition={springSoft}
-      className={`group relative rounded-2xl border transition-colors ${active ? "border-camel-700 bg-camel-100 shadow-md" : "border-camel-200 bg-camel-50 hover:border-camel-500 hover:bg-camel-100 hover:shadow-sm"}`}
+      className={`group relative rounded-2xl border transition-colors ${active ? 'border-camel-700 bg-camel-100 shadow-md' : 'border-camel-200 bg-camel-50 hover:border-camel-500 hover:bg-camel-100 hover:shadow-sm'}`}
     >
       {active && (
         <motion.span
@@ -535,48 +496,43 @@ export function ServiceCard({
         type="button"
         onClick={mainAction}
         aria-pressed={onSelect ? active : undefined}
-        className={`flex w-full flex-col justify-center gap-1.5 p-4 pr-10 text-left ${mainAction ? "cursor-pointer" : "cursor-default"} ${compact ? "min-h-[64px]" : "min-h-[88px]"}`}
+        className={`flex w-full flex-col justify-center gap-1.5 p-4 pr-10 text-left ${mainAction ? 'cursor-pointer' : 'cursor-default'} ${compact ? 'min-h-[64px]' : 'min-h-[88px]'}`}
       >
         <span
-          className={`font-serif ${compact ? "text-[15px]" : "text-lg"} font-semibold leading-snug text-camel-900`}
+          className={`font-serif ${compact ? 'text-[15px]' : 'text-lg'} font-semibold leading-snug text-camel-900`}
         >
           {serviceName}
         </span>
-        <span className="text-sm font-bold text-camel-700">
-          {formatPriceVnd(service.price)}
-        </span>
+        <span className="text-sm font-bold text-camel-700">{formatPriceVnd(service.price)}</span>
       </button>
     </motion.div>
-  );
+  )
 }
 export function ServiceGroups({
   locale,
   onBook,
-  filter = "",
+  filter = '',
 }: {
-  locale: Locale;
-  onBook?: () => void;
-  filter?: string;
+  locale: Locale
+  onBook?: () => void
+  filter?: string
 }) {
-  const [preview, setPreview] = useState<number | null>(null);
-  const query = filter.trim().toLowerCase();
+  const [preview, setPreview] = useState<number | null>(null)
+  const query = filter.trim().toLowerCase()
   const groups = groupedServices()
     .map(({ category, services }) => ({
       category,
       services: services.filter(
         (service) =>
-          !query ||
-          `${service.vi} ${service.en} ${service.category}`
-            .toLowerCase()
-            .includes(query),
+          !query || `${service.vi} ${service.en} ${service.category}`.toLowerCase().includes(query),
       ),
     }))
-    .filter(({ services }) => services.length > 0);
+    .filter(({ services }) => services.length > 0)
   return (
     <div className="mt-10 space-y-10">
       {groups.length === 0 && (
         <p className="text-sm text-camel-600">
-          {locale === "vi"
+          {locale === 'vi'
             ? `Không tìm thấy dịch vụ nào phù hợp với từ khóa “${filter.trim()}”.`
             : `No services match “${filter.trim()}”.`}
         </p>
@@ -589,24 +545,19 @@ export function ServiceGroups({
                 {categoryLabel(category, locale)}
               </p>
               <h3 className="mt-2 font-serif text-2xl text-camel-900">
-                {locale === "vi" ? "Bảng giá dịch vụ" : "Service price list"}
+                {locale === 'vi' ? 'Bảng giá dịch vụ' : 'Service price list'}
               </h3>
               {categoryNotes[category] && (
                 <p className="mt-2 text-xs text-camel-600">
-                  {locale === "vi"
-                    ? categoryNotes[category]!.vi
-                    : categoryNotes[category]!.en}
+                  {locale === 'vi' ? categoryNotes[category]!.vi : categoryNotes[category]!.en}
                 </p>
               )}
             </div>
             <span className="text-xs text-camel-500">
-              {services.length} {locale === "vi" ? "dịch vụ" : "services"}
+              {services.length} {locale === 'vi' ? 'dịch vụ' : 'services'}
             </span>
           </div>
-          <motion.div
-            layout
-            className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          >
+          <motion.div layout className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {services.map((service) => (
                 <motion.div
@@ -621,9 +572,7 @@ export function ServiceGroups({
                     service={service}
                     locale={locale}
                     onPreview={
-                      service.image
-                        ? () => setPreview(serviceCatalog.indexOf(service))
-                        : undefined
+                      service.image ? () => setPreview(serviceCatalog.indexOf(service)) : undefined
                     }
                   />
                 </motion.div>
@@ -643,7 +592,7 @@ export function ServiceGroups({
         )}
       </AnimatePresence>
     </div>
-  );
+  )
 }
 
 function ServicePicker({
@@ -651,15 +600,15 @@ function ServicePicker({
   selected,
   onSelect,
 }: {
-  locale: Locale;
-  selected: number[];
-  onSelect: (index: number) => void;
+  locale: Locale
+  selected: number[]
+  onSelect: (index: number) => void
 }) {
-  const [activeCategory, setActiveCategory] = useState(serviceCategories[0]);
-  const [preview, setPreview] = useState<number | null>(null);
+  const [activeCategory, setActiveCategory] = useState(serviceCategories[0])
+  const [preview, setPreview] = useState<number | null>(null)
   const services = serviceCatalog
     .map((service, index) => ({ service, index }))
-    .filter(({ service }) => service.category === activeCategory);
+    .filter(({ service }) => service.category === activeCategory)
   return (
     <div className="mt-4">
       <div className="flex flex-wrap gap-2">
@@ -669,7 +618,7 @@ function ServicePicker({
             key={category}
             onClick={() => setActiveCategory(category)}
             aria-pressed={category === activeCategory}
-            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${category === activeCategory ? "bg-camel-800 text-camel-50 shadow-sm" : "border border-camel-200 bg-camel-50 text-camel-700 hover:border-camel-500 hover:bg-camel-100"}`}
+            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${category === activeCategory ? 'bg-camel-800 text-camel-50 shadow-sm' : 'border border-camel-200 bg-camel-50 text-camel-700 hover:border-camel-500 hover:bg-camel-100'}`}
           >
             {categoryLabel(category, locale)}
           </button>
@@ -691,20 +640,18 @@ function ServicePicker({
       {selected.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-camel-200 pt-4">
           <span className="text-[11px] font-semibold text-camel-600">
-            {locale === "vi" ? "Đã chọn:" : "Selected:"}
+            {locale === 'vi' ? 'Đã chọn:' : 'Selected:'}
           </span>
           {selected.map((index) => (
             <button
               type="button"
               key={index}
               onClick={() => onSelect(index)}
-              aria-label={`${locale === "vi" ? "Bỏ chọn" : "Remove"} ${locale === "vi" ? serviceCatalog[index].vi : serviceCatalog[index].en}`}
+              aria-label={`${locale === 'vi' ? 'Bỏ chọn' : 'Remove'} ${locale === 'vi' ? serviceCatalog[index].vi : serviceCatalog[index].en}`}
               className="flex items-center gap-1.5 rounded-full bg-camel-800 py-1 pl-2.5 pr-2 text-[11px] font-semibold text-camel-50 transition-colors hover:bg-camel-700"
             >
               <span className="max-w-[160px] truncate sm:max-w-[220px]">
-                {locale === "vi"
-                  ? serviceCatalog[index].vi
-                  : serviceCatalog[index].en}
+                {locale === 'vi' ? serviceCatalog[index].vi : serviceCatalog[index].en}
               </span>
               <X size={11} className="text-camel-300" />
             </button>
@@ -717,23 +664,19 @@ function ServicePicker({
           locale={locale}
           selected={selected.includes(preview)}
           onToggleSelect={() => {
-            onSelect(preview);
-            setPreview(null);
+            onSelect(preview)
+            setPreview(null)
           }}
           onClose={() => setPreview(null)}
         />
       )}
     </div>
-  );
+  )
 }
 
 function ProductCard({ name, image, price, label, button }: any) {
   return (
-    <motion.article
-      className="group"
-      whileHover={{ y: -5 }}
-      transition={springSoft}
-    >
+    <motion.article className="group" whileHover={{ y: -5 }} transition={springSoft}>
       <div className="relative overflow-hidden rounded-2xl bg-camel-100">
         <img
           src={image}
@@ -742,20 +685,20 @@ function ProductCard({ name, image, price, label, button }: any) {
         />
       </div>
     </motion.article>
-  );
+  )
 }
 
 export function ProductsView({ t, locale, go }: any) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('')
   return (
     <main className="mx-auto min-h-[70vh] max-w-7xl px-5 py-16 lg:px-10">
       <SectionHeader
-        eyebrow={locale === "vi" ? "BẢNG GIÁ DỊCH VỤ" : "SERVICE MENU"}
-        title={locale === "vi" ? "Dịch vụ & bảng giá" : "Services & pricing"}
+        eyebrow={locale === 'vi' ? 'BẢNG GIÁ DỊCH VỤ' : 'SERVICE MENU'}
+        title={locale === 'vi' ? 'Dịch vụ & bảng giá' : 'Services & pricing'}
         desc={
-          locale === "vi"
-            ? "Khám phá đầy đủ các dịch vụ nối mi, chăm sóc da, nối móng, sơn gel và thiết kế móng."
-            : "Explore our complete menu of lash extensions, nail care, gel polish and nail design services."
+          locale === 'vi'
+            ? 'Khám phá đầy đủ các dịch vụ nối mi, chăm sóc da, nối móng, sơn gel và thiết kế móng.'
+            : 'Explore our complete menu of lash extensions, nail care, gel polish and nail design services.'
         }
       />
       <div className="mt-12 flex items-center gap-3 rounded-full border border-camel-200 bg-camel-100 px-4 py-3 sm:w-96">
@@ -763,96 +706,68 @@ export function ProductsView({ t, locale, go }: any) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={
-            locale === "vi" ? "Tìm kiếm dịch vụ..." : "Search services..."
-          }
+          placeholder={locale === 'vi' ? 'Tìm kiếm dịch vụ...' : 'Search services...'}
           className="w-full bg-transparent text-sm outline-none placeholder:text-camel-500/70"
         />
       </div>
       <div className="mt-4 flex w-fit max-w-full items-center gap-2 rounded-full border border-camel-200 bg-camel-100 px-4 py-2.5 text-xs text-camel-700">
         <ShieldCheck size={15} className="shrink-0 text-camel-600" />
         <span>
-          {locale === "vi"
-            ? "Quý khách sẽ được bảo hành 3 ngày (tính từ ngày nối)"
-            : "Lash sets include a 3-day warranty, counted from the application date"}
+          {locale === 'vi'
+            ? 'Quý khách sẽ được bảo hành 3 ngày (tính từ ngày nối)'
+            : 'Lash sets include a 3-day warranty, counted from the application date'}
         </span>
       </div>
-      <ServiceGroups
-        locale={locale}
-        onBook={() => go("appointment")}
-        filter={query}
-      />
+      <ServiceGroups locale={locale} onBook={() => go('appointment')} filter={query} />
     </main>
-  );
+  )
 }
 
 export function AppointmentView({ t, locale, go }: any) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [phoneError, setPhoneError] = useState("");
-  const [selectedServices, setSelectedServices] = useState<number[]>([]);
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [phoneError, setPhoneError] = useState('')
+  const [selectedServices, setSelectedServices] = useState<number[]>([])
   const estimatedTotal = selectedServices.reduce(
     (total, index) => total + parsePriceVnd(serviceCatalog[index].price),
     0,
-  );
-  const [date, setDate] = useState(todayDateString());
-  const [time, setTime] = useState("09:00");
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const days = [
-    "09",
-    "10",
-    "11",
-    "12",
-    "13",
-    "14",
-    "15",
-    "16",
-    "17",
-    "18",
-    "19",
-    "20",
-  ];
-  const times = [
-    "09:00",
-    "10:00",
-    "11:00",
-    "13:00",
-    "14:00",
-    "15:00",
-    "16:00",
-    "17:00",
-  ];
+  )
+  const [date, setDate] = useState(todayDateString())
+  const [time, setTime] = useState('09:00')
+  const [done, setDone] = useState(false)
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const days = ['09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']
+  const times = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00']
   const submit = async () => {
     if (!name) {
-      setError(t.appointment.validationName);
-      return;
+      setError(t.appointment.validationName)
+      return
     }
-    const phoneNormalized = normalizePhone(phone);
+    const phoneNormalized = normalizePhone(phone)
     if (!phoneNormalized) {
-      setError(t.appointment.validationPhone);
-      return;
+      setError(t.appointment.validationPhone)
+      return
     }
     if (!isValidPhone(phoneNormalized)) {
-      setPhoneError(t.appointment.validationPhoneFormat);
-      setError("");
-      return;
+      setPhoneError(t.appointment.validationPhoneFormat)
+      setError('')
+      return
     }
     if (selectedServices.length === 0) {
       setError(
-        locale === "vi"
-          ? "Vui lòng chọn ít nhất một dịch vụ"
-          : "Please choose at least one service",
-      );
-      return;
+        locale === 'vi'
+          ? 'Vui lòng chọn ít nhất một dịch vụ'
+          : 'Please choose at least one service',
+      )
+      return
     }
-    setError("");
-    setSubmitting(true);
+    setError('')
+    setSubmitting(true)
     try {
-      const res = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
           phone: phoneNormalized,
@@ -860,28 +775,28 @@ export function AppointmentView({ t, locale, go }: any) {
           time,
           services: selectedServices.map((index) => serviceCatalog[index]),
         }),
-      });
-      const data = await res.json().catch(() => ({}));
+      })
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
         setError(
           data.error ||
-            (locale === "vi"
-              ? "Có lỗi xảy ra, vui lòng thử lại."
-              : "Something went wrong, please try again."),
-        );
-        setSubmitting(false);
-        return;
+            (locale === 'vi'
+              ? 'Có lỗi xảy ra, vui lòng thử lại.'
+              : 'Something went wrong, please try again.'),
+        )
+        setSubmitting(false)
+        return
       }
-      setDone(true);
+      setDone(true)
     } catch {
       setError(
-        locale === "vi"
-          ? "Không thể kết nối máy chủ. Vui lòng thử lại."
-          : "Cannot reach the server. Please try again.",
-      );
+        locale === 'vi'
+          ? 'Không thể kết nối máy chủ. Vui lòng thử lại.'
+          : 'Cannot reach the server. Please try again.',
+      )
     }
-    setSubmitting(false);
-  };
+    setSubmitting(false)
+  }
   return (
     <main className="mx-auto max-w-7xl px-5 py-16 lg:px-10">
       <SectionHeader
@@ -907,22 +822,20 @@ export function AppointmentView({ t, locale, go }: any) {
               <input
                 value={phone}
                 onChange={(e) => {
-                  setPhone(e.target.value);
-                  if (phoneError) setPhoneError("");
+                  setPhone(e.target.value)
+                  if (phoneError) setPhoneError('')
                 }}
                 placeholder={t.appointment.phonePlaceholder}
                 inputMode="tel"
                 className="mt-2 w-full rounded-xl border border-camel-200 bg-camel-50 px-4 py-3 font-normal outline-none ring-camel-400 focus:ring-2"
               />
               {phoneError && (
-                <span className="mt-1.5 block text-xs font-medium text-red-600">
-                  {phoneError}
-                </span>
+                <span className="mt-1.5 block text-xs font-medium text-red-600">{phoneError}</span>
               )}
             </label>
           </div>
           <h2 className="mt-10 font-serif text-2xl">
-            {locale === "vi" ? "Chọn ngày & giờ" : "Choose date & time"}
+            {locale === 'vi' ? 'Chọn ngày & giờ' : 'Choose date & time'}
           </h2>
           <CalendarPicker
             locale={locale}
@@ -931,19 +844,14 @@ export function AppointmentView({ t, locale, go }: any) {
             time={time}
             setTime={setTime}
           />
-          <h2 className="mt-10 font-serif text-2xl">
-            {t.appointment.chooseService}
-          </h2>
+          <h2 className="mt-10 font-serif text-2xl">{t.appointment.chooseService}</h2>
           <div className="mt-6 rounded-2xl border border-camel-200 bg-camel-50/60 p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-camel-600">
-                {locale === "vi"
-                  ? "Chọn một hoặc nhiều dịch vụ"
-                  : "Choose one or more services"}
+                {locale === 'vi' ? 'Chọn một hoặc nhiều dịch vụ' : 'Choose one or more services'}
               </p>
               <span className="text-xs font-semibold text-camel-700">
-                {selectedServices.length}{" "}
-                {locale === "vi" ? "đã chọn" : "selected"}
+                {selectedServices.length} {locale === 'vi' ? 'đã chọn' : 'selected'}
               </span>
             </div>
             <ServicePicker
@@ -958,9 +866,9 @@ export function AppointmentView({ t, locale, go }: any) {
               }
             />
             <p className="mt-3 text-xs text-camel-600">
-              {locale === "vi"
-                ? "Mi nối được bảo hành 3 ngày kể từ ngày nối."
-                : "Lash extensions include a 3-day warranty from the application date."}
+              {locale === 'vi'
+                ? 'Mi nối được bảo hành 3 ngày kể từ ngày nối.'
+                : 'Lash extensions include a 3-day warranty from the application date.'}
             </p>
           </div>
           <div className="hidden">
@@ -971,7 +879,7 @@ export function AppointmentView({ t, locale, go }: any) {
                   <button
                     key={d}
                     onClick={() => setDate(`2026-09-${d}`)}
-                    className={`rounded-lg border py-3 text-sm ${date.endsWith(d) ? "border-camel-800 bg-camel-800 text-camel-50" : "border-camel-200 bg-camel-50 hover:border-camel-400"}`}
+                    className={`rounded-lg border py-3 text-sm ${date.endsWith(d) ? 'border-camel-800 bg-camel-800 text-camel-50' : 'border-camel-200 bg-camel-50 hover:border-camel-400'}`}
                   >
                     {d}
                   </button>
@@ -985,7 +893,7 @@ export function AppointmentView({ t, locale, go }: any) {
                   <button
                     key={x}
                     onClick={() => setTime(x)}
-                    className={`rounded-lg border py-3 text-sm ${time === x ? "border-camel-800 bg-camel-800 text-camel-50" : "border-camel-200 bg-camel-50 hover:border-camel-400"}`}
+                    className={`rounded-lg border py-3 text-sm ${time === x ? 'border-camel-800 bg-camel-800 text-camel-50' : 'border-camel-200 bg-camel-50 hover:border-camel-400'}`}
                   >
                     {x}
                   </button>
@@ -1012,10 +920,10 @@ export function AppointmentView({ t, locale, go }: any) {
             className="mt-10 w-full rounded-full bg-camel-800 py-4 text-sm font-bold text-camel-50 transition-colors hover:bg-camel-700 disabled:opacity-60"
           >
             {submitting ? (
-              locale === "vi" ? (
-                "Đang xử lý..."
+              locale === 'vi' ? (
+                'Đang xử lý...'
               ) : (
-                "Processing..."
+                'Processing...'
               )
             ) : (
               <>
@@ -1027,64 +935,58 @@ export function AppointmentView({ t, locale, go }: any) {
         </div>
         <aside className="h-fit rounded-[2rem] bg-camel-800 p-7 text-camel-50 lg:sticky lg:top-28">
           <h3 className="mt-5 font-serif text-3xl">
-            {locale === "vi" ? "Thông tin đặt lịch" : "Appointment details"}
+            {locale === 'vi' ? 'Thông tin đặt lịch' : 'Appointment details'}
           </h3>
           <div className="mt-8 space-y-5 border-t border-camel-700 pt-6 text-sm">
             <SummaryRow
               icon={<CalendarDays size={16} />}
-              label={locale === "vi" ? "Ngày" : "Date"}
-              value={date.split("-").reverse().join("/")}
+              label={locale === 'vi' ? 'Ngày' : 'Date'}
+              value={date.split('-').reverse().join('/')}
             />
             <SummaryRow
               icon={<Clock3 size={16} />}
-              label={locale === "vi" ? "Giờ" : "Time"}
+              label={locale === 'vi' ? 'Giờ' : 'Time'}
               value={time}
             />
             <SummaryRow
               icon={<Sparkles size={16} />}
-              label={locale === "vi" ? "Khách hàng" : "Customer"}
-              value={name || "—"}
+              label={locale === 'vi' ? 'Khách hàng' : 'Customer'}
+              value={name || '—'}
             />
             <SummaryRow
               icon={<Phone size={16} />}
-              label={locale === "vi" ? "Số điện thoại" : "Phone"}
-              value={phone || "—"}
+              label={locale === 'vi' ? 'Số điện thoại' : 'Phone'}
+              value={phone || '—'}
             />
           </div>
           <div className="mt-8 rounded-xl border border-camel-600 bg-camel-700/50 p-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-200">
-                {locale === "vi" ? "Bảng giá tạm tính" : "Estimated total"}
+                {locale === 'vi' ? 'Bảng giá tạm tính' : 'Estimated total'}
               </p>
               <p className="mt-1 text-xs text-camel-300">
-                {locale === "vi"
-                  ? "Có thể thay đổi khi thực hiện thực tế"
-                  : "May change after the appointment"}
+                {locale === 'vi'
+                  ? 'Có thể thay đổi khi thực hiện thực tế'
+                  : 'May change after the appointment'}
               </p>
             </div>
             {selectedServices.length > 0 ? (
               <p className="mt-4 font-serif text-2xl text-camel-50">
-                {locale === "vi" ? "Từ " : "From "}
-                {estimatedTotal.toLocaleString("vi-VN")}₫
+                {locale === 'vi' ? 'Từ ' : 'From '}
+                {estimatedTotal.toLocaleString('vi-VN')}₫
               </p>
             ) : (
               <p className="mt-4 text-xs text-camel-300">
-                {locale === "vi"
-                  ? "Chưa chọn dịch vụ nào"
-                  : "No services selected yet"}
+                {locale === 'vi' ? 'Chưa chọn dịch vụ nào' : 'No services selected yet'}
               </p>
             )}
             <div className="mt-4 space-y-2 border-t border-camel-600 pt-4">
               {selectedServices.map((index) => (
                 <div key={index} className="flex justify-between gap-3 text-xs">
                   <span>
-                    {locale === "vi"
-                      ? serviceCatalog[index].vi
-                      : serviceCatalog[index].en}
+                    {locale === 'vi' ? serviceCatalog[index].vi : serviceCatalog[index].en}
                   </span>
-                  <span className="font-medium">
-                    {formatPriceVnd(serviceCatalog[index].price)}
-                  </span>
+                  <span className="font-medium">{formatPriceVnd(serviceCatalog[index].price)}</span>
                 </div>
               ))}
             </div>
@@ -1114,14 +1016,10 @@ export function AppointmentView({ t, locale, go }: any) {
               >
                 <Check size={28} />
               </motion.span>
-              <h2 className="mt-6 font-serif text-4xl text-camel-900">
-                {t.appointment.success}
-              </h2>
-              <p className="mt-4 leading-7 text-camel-700/80">
-                {t.appointment.successDesc}
-              </p>
+              <h2 className="mt-6 font-serif text-4xl text-camel-900">{t.appointment.success}</h2>
+              <p className="mt-4 leading-7 text-camel-700/80">{t.appointment.successDesc}</p>
               <Pressable
-                onClick={() => go("home")}
+                onClick={() => go('home')}
                 className="mt-7 rounded-full bg-camel-800 px-7 py-4 text-sm font-semibold text-camel-50 transition-colors hover:bg-camel-700"
               >
                 {t.appointment.home}
@@ -1131,94 +1029,83 @@ export function AppointmentView({ t, locale, go }: any) {
         )}
       </AnimatePresence>
     </main>
-  );
+  )
 }
 // Lịch chọn ngày & giờ: slot sinh từ lịch làm việc của salon theo từng ngày
 // (capacity = số nhân viên làm trong slot đó). Shape mới của /api/availability?month=:
 // days: { 'YYYY-MM-DD': { closed, remaining, slots: [{ time, capacity, remaining }] } }
 function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
-  const today = todayDateString();
+  const today = todayDateString()
   const [month, setMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
+    const now = new Date()
+    return new Date(now.getFullYear(), now.getMonth(), 1)
+  })
   const [days, setDays] = useState<
     Record<string, { closed: boolean; remaining: number; slots: DaySlot[] }>
-  >({});
-  const [loadError, setLoadError] = useState(false);
-  const [initialPending, setInitialPending] = useState(true);
-  useInitialLoadTask(initialPending);
-  const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
-  const dayInfo = days[date] ?? null;
-  const slots: DaySlot[] = dayInfo && !dayInfo.closed ? dayInfo.slots : [];
-  const openSlots = slots.filter((slot) => slot.remaining > 0);
+  >({})
+  const [loadError, setLoadError] = useState(false)
+  const [initialPending, setInitialPending] = useState(true)
+  useInitialLoadTask(initialPending)
+  const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`
+  const dayInfo = days[date] ?? null
+  const slots: DaySlot[] = dayInfo && !dayInfo.closed ? dayInfo.slots : []
+  const openSlots = slots.filter((slot) => slot.remaining > 0)
   useEffect(() => {
-    let alive = true;
-    setLoadError(false);
+    let alive = true
+    setLoadError(false)
     fetch(`/api/availability?month=${monthKey}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (alive) {
-          if (data?.days) setDays(data.days);
-          else setLoadError(true);
+          if (data?.days) setDays(data.days)
+          else setLoadError(true)
         }
       })
       .catch(() => {
-        if (alive) setLoadError(true);
+        if (alive) setLoadError(true)
       })
       .finally(() => {
-        if (alive) setInitialPending(false);
-      });
+        if (alive) setInitialPending(false)
+      })
     return () => {
-      alive = false;
-    };
-  }, [monthKey]);
+      alive = false
+    }
+  }, [monthKey])
   // Tự chọn slot đầu tiên còn chỗ khi ngày / dữ liệu thay đổi làm lựa chọn hiện tại mất
   useEffect(() => {
-    if (openSlots.some((slot) => slot.time === time)) return;
-    if (openSlots[0]) setTime(openSlots[0].time);
+    if (openSlots.some((slot) => slot.time === time)) return
+    if (openSlots[0]) setTime(openSlots[0].time)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, days]);
-  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
-  const daysInMonth = new Date(
-    month.getFullYear(),
-    month.getMonth() + 1,
-    0,
-  ).getDate();
-  const monthLabel = month.toLocaleDateString(
-    locale === "vi" ? "vi-VN" : "en-US",
-    { month: "long", year: "numeric" },
-  );
+  }, [date, days])
+  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1).getDay()
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+  const monthLabel = month.toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-US', {
+    month: 'long',
+    year: 'numeric',
+  })
   const dayDisabled = (value: string) =>
-    value < today ||
-    !days[value] ||
-    days[value].closed ||
-    days[value].remaining === 0;
+    value < today || !days[value] || days[value].closed || days[value].remaining === 0
   const pickDay = (day: number) => {
-    const value = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    setDate(value);
-    const firstOpen = (
-      days[value] && !days[value].closed ? days[value].slots : []
-    ).find((slot) => slot.remaining > 0);
-    if (firstOpen) setTime(firstOpen.time);
-  };
+    const value = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    setDate(value)
+    const firstOpen = (days[value] && !days[value].closed ? days[value].slots : []).find(
+      (slot) => slot.remaining > 0,
+    )
+    if (firstOpen) setTime(firstOpen.time)
+  }
   const slotNote = (slot: DaySlot) => {
-    if (slot.remaining <= 0) return locale === "vi" ? "Hết chỗ" : "Full";
+    if (slot.remaining <= 0) return locale === 'vi' ? 'Hết chỗ' : 'Full'
     if (slot.capacity > 1)
-      return locale === "vi"
-        ? `Còn ${slot.remaining}`
-        : `${slot.remaining} left`;
-    return "";
-  };
+      return locale === 'vi' ? `Còn ${slot.remaining}` : `${slot.remaining} left`
+    return ''
+  }
   return (
     <div className="mt-5 grid gap-8 rounded-[1.75rem] border border-camel-200 bg-camel-50 p-5 shadow-[0_12px_35px_rgba(74,52,28,0.06)] sm:p-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(260px,1fr)] lg:gap-10">
       <div className="min-w-0">
         <div className="flex items-center justify-between border-b border-camel-100 pb-4">
           <motion.button
             type="button"
-            onClick={() =>
-              setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
-            }
+            onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
             whileTap={{ scale: 0.88 }}
             transition={springSnappy}
             className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-camel-700 transition-colors hover:bg-camel-100"
@@ -1226,14 +1113,10 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
           >
             ‹
           </motion.button>
-          <p className="font-serif text-lg capitalize text-camel-900">
-            {monthLabel}
-          </p>
+          <p className="font-serif text-lg capitalize text-camel-900">{monthLabel}</p>
           <motion.button
             type="button"
-            onClick={() =>
-              setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
-            }
+            onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
             whileTap={{ scale: 0.88 }}
             transition={springSnappy}
             className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-camel-700 transition-colors hover:bg-camel-100"
@@ -1243,9 +1126,9 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
           </motion.button>
         </div>
         <div className="mt-5 grid grid-cols-7 gap-2 text-center text-[10px] font-bold uppercase tracking-wider text-camel-500">
-          {(locale === "vi"
-            ? ["CN", "T2", "T3", "T4", "T5", "T6", "T7"]
-            : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+          {(locale === 'vi'
+            ? ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+            : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
           ).map((day) => (
             <span key={day}>{day}</span>
           ))}
@@ -1255,9 +1138,9 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
             <span key={`empty-${i}`} />
           ))}
           {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-            const value = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-            const isSelected = value === date;
-            const isClosed = dayDisabled(value);
+            const value = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+            const isSelected = value === date
+            const isClosed = dayDisabled(value)
             return (
               <motion.button
                 type="button"
@@ -1266,7 +1149,7 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
                 onClick={() => pickDay(day)}
                 whileTap={isClosed ? undefined : { scale: 0.85 }}
                 transition={springSnappy}
-                className={`relative aspect-square rounded-xl text-sm font-medium transition-colors ${isSelected ? "text-camel-50" : isClosed ? "text-camel-300 line-through" : "text-camel-800 hover:bg-camel-100"}`}
+                className={`relative aspect-square rounded-xl text-sm font-medium transition-colors ${isSelected ? 'text-camel-50' : isClosed ? 'text-camel-300 line-through' : 'text-camel-800 hover:bg-camel-100'}`}
               >
                 {isSelected && (
                   <motion.span
@@ -1277,41 +1160,41 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
                 )}
                 <span className="relative z-10">{day}</span>
               </motion.button>
-            );
+            )
           })}
         </div>
         <p className="mt-4 text-xs leading-5 text-camel-500">
-          {locale === "vi"
-            ? "Ngày bị gạch đã kín lịch hoặc salon không nhận lịch."
-            : "Crossed-out days are fully booked or closed."}
+          {locale === 'vi'
+            ? 'Ngày bị gạch đã kín lịch hoặc salon không nhận lịch.'
+            : 'Crossed-out days are fully booked or closed.'}
         </p>
       </div>
       <div className="border-t border-camel-100 pt-6 lg:border-l lg:border-t-0 lg:pl-8">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-camel-600">
-          {locale === "vi" ? "Khung giờ còn trống" : "Available slots"}
+          {locale === 'vi' ? 'Khung giờ còn trống' : 'Available slots'}
         </p>
         {loadError ? (
           <p className="mt-4 rounded-xl border border-camel-200 bg-camel-100/60 px-4 py-3 text-sm text-camel-600">
-            {locale === "vi"
-              ? "Không tải được lịch. Vui lòng thử lại sau."
-              : "Could not load the schedule. Please try again later."}
+            {locale === 'vi'
+              ? 'Không tải được lịch. Vui lòng thử lại sau.'
+              : 'Could not load the schedule. Please try again later.'}
           </p>
         ) : dayInfo === null ? (
           <p className="mt-4 rounded-xl border border-camel-200 bg-camel-100/60 px-4 py-3 text-sm text-camel-600">
-            {locale === "vi"
-              ? "Salon không nhận đặt lịch ngày này."
-              : "We are not taking bookings for this day."}
+            {locale === 'vi'
+              ? 'Salon không nhận đặt lịch ngày này.'
+              : 'We are not taking bookings for this day.'}
           </p>
         ) : dayInfo.closed || slots.length === 0 ? (
           <p className="mt-4 rounded-xl border border-camel-200 bg-camel-100/60 px-4 py-3 text-sm text-camel-600">
-            {locale === "vi"
-              ? "Ngày này đã kín lịch hoặc không nhận đặt."
-              : "This day is fully booked or closed."}
+            {locale === 'vi'
+              ? 'Ngày này đã kín lịch hoặc không nhận đặt.'
+              : 'This day is fully booked or closed.'}
           </p>
         ) : (
           <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
             {slots.map((slot) => {
-              const unavailable = slot.remaining <= 0;
+              const unavailable = slot.remaining <= 0
               return (
                 <motion.button
                   type="button"
@@ -1320,30 +1203,30 @@ function CalendarPicker({ locale, date, setDate, time, setTime }: any) {
                   onClick={() => setTime(slot.time)}
                   whileTap={unavailable ? undefined : { scale: 0.93 }}
                   transition={springSnappy}
-                  className={`flex min-h-12 flex-col items-center justify-center rounded-xl border px-1 py-2.5 text-sm font-medium transition-colors ${time === slot.time && !unavailable ? "border-camel-700 bg-camel-800 text-camel-50 shadow-sm" : unavailable ? "cursor-not-allowed border-camel-100 bg-camel-100 text-camel-300 line-through" : "border-camel-200 text-camel-700 hover:border-camel-500 hover:bg-camel-50"}`}
+                  className={`flex min-h-12 flex-col items-center justify-center rounded-xl border px-1 py-2.5 text-sm font-medium transition-colors ${time === slot.time && !unavailable ? 'border-camel-700 bg-camel-800 text-camel-50 shadow-sm' : unavailable ? 'cursor-not-allowed border-camel-100 bg-camel-100 text-camel-300 line-through' : 'border-camel-200 text-camel-700 hover:border-camel-500 hover:bg-camel-50'}`}
                 >
                   <span>{slot.time}</span>
                   {slotNote(slot) && (
                     <span
-                      className={`text-[10px] font-normal leading-none ${time === slot.time && !unavailable ? "text-camel-200" : "text-camel-500"}`}
+                      className={`text-[10px] font-normal leading-none ${time === slot.time && !unavailable ? 'text-camel-200' : 'text-camel-500'}`}
                     >
                       {slotNote(slot)}
                     </span>
                   )}
                 </motion.button>
-              );
+              )
             })}
           </div>
         )}
         <div className="mt-4 flex items-center gap-2 text-xs text-camel-600">
           <span className="h-2 w-2 rounded-full bg-camel-800" />
-          {locale === "vi" ? "Đã chọn" : "Selected"}
+          {locale === 'vi' ? 'Đã chọn' : 'Selected'}
           <span className="ml-3 h-2 w-2 rounded-full bg-camel-200" />
-          {locale === "vi" ? "Còn trống" : "Available"}
+          {locale === 'vi' ? 'Còn trống' : 'Available'}
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function SummaryRow({ icon, label, value }: any) {
@@ -1355,5 +1238,5 @@ function SummaryRow({ icon, label, value }: any) {
         <p className="mt-1">{value}</p>
       </div>
     </div>
-  );
+  )
 }

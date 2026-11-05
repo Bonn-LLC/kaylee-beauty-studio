@@ -1,16 +1,16 @@
-"use client";
+'use client'
 
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-import type { ReactNode } from "react";
-import { easeOutExpo } from "../components/motion/tokens";
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { usePathname } from 'next/navigation'
+import { useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { easeOutExpo } from '../components/motion/tokens'
 
 /**
  * Đã mount lần đầu chưa. Cố ý để ở phạm vi module chứ không phải useRef:
  * template.tsx bị remount mỗi lần đổi route nên ref sẽ reset và mất mốc này.
  */
-let appHasMounted = false;
+let appHasMounted = false
 
 /**
  * Hiệu ứng chuyển trang: fade + trượt nhẹ mỗi khi đổi route.
@@ -23,12 +23,12 @@ let appHasMounted = false;
  * đặt initial={false} trực tiếp lên motion.div bên dưới.
  */
 export default function Template({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname()
 
   // Sau lần tải đầu tiên, mỗi lần đổi route mới chạy hiệu ứng chuyển trang.
   useEffect(() => {
-    appHasMounted = true;
-  }, []);
+    appHasMounted = true
+  }, [])
 
   return (
     <MotionConfig reducedMotion="user">
@@ -44,5 +44,5 @@ export default function Template({ children }: { children: ReactNode }) {
         </motion.div>
       </AnimatePresence>
     </MotionConfig>
-  );
+  )
 }

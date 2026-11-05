@@ -1,44 +1,32 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { ArrowUpRight, Music2 } from "lucide-react";
+import { useState } from 'react'
+import { ArrowUpRight, Music2 } from 'lucide-react'
 
-const PROFILE_URL = "https://www.tiktok.com/@kaylee.beautystu";
+const PROFILE_URL = 'https://www.tiktok.com/@kaylee.beautystu'
 const THUMBS = [
-  "/images/lashes/anime-douyin.jpg",
-  "/images/lashes/fox-eyes.jpg",
-  "/images/lashes/ulzang.jpg",
-];
+  '/images/lashes/anime-douyin.jpg',
+  '/images/lashes/fox-eyes.jpg',
+  '/images/lashes/ulzang.jpg',
+]
 
 type FeaturedVideo = {
-  src: string;
-  poster?: string;
-  width: number;
-  height: number;
-};
+  src: string
+  poster?: string
+  width: number
+  height: number
+}
 
-export default function TikTokEmbed({
-  t,
-  video,
-}: {
-  t: any;
-  video?: FeaturedVideo;
-}) {
-  const [failedSource, setFailedSource] = useState<string | null>(null);
-  const hasVideo = Boolean(video?.src.trim());
-  const showVideo = hasVideo && failedSource !== video?.src;
+export default function TikTokEmbed({ t, video }: { t: any; video?: FeaturedVideo }) {
+  const [failedSource, setFailedSource] = useState<string | null>(null)
+  const hasVideo = Boolean(video?.src.trim())
+  const showVideo = hasVideo && failedSource !== video?.src
 
   return (
     <section data-preload-ignore className="mx-auto max-w-7xl px-5 py-20 lg:px-10">
-      <p className="text-xs font-bold tracking-[0.25em] text-camel-600">
-        {t.home.tiktokEyebrow}
-      </p>
-      <h2 className="mt-3 font-serif text-4xl text-camel-900 sm:text-5xl">
-        {t.home.tiktokTitle}
-      </h2>
-      <p className="mt-4 max-w-md text-sm leading-6 text-camel-700/75">
-        {t.home.tiktokDesc}
-      </p>
+      <p className="text-xs font-bold tracking-[0.25em] text-camel-600">{t.home.tiktokEyebrow}</p>
+      <h2 className="mt-3 font-serif text-4xl text-camel-900 sm:text-5xl">{t.home.tiktokTitle}</h2>
+      <p className="mt-4 max-w-md text-sm leading-6 text-camel-700/75">{t.home.tiktokDesc}</p>
 
       <div className="mt-8 flex flex-col items-center gap-6 rounded-[2rem] border border-camel-200 bg-camel-50/60 p-5 text-center sm:flex-row sm:gap-8 sm:p-7 sm:text-left">
         {showVideo && video ? (
@@ -103,5 +91,5 @@ export default function TikTokEmbed({
         </div>
       </div>
     </section>
-  );
+  )
 }

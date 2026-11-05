@@ -1,17 +1,17 @@
-'use client';
+'use client'
 
-import { motion } from 'motion/react';
-import type { MouseEventHandler, ReactNode } from 'react';
-import { springSnappy } from './tokens';
+import { motion } from 'motion/react'
+import type { MouseEventHandler, ReactNode } from 'react'
+import { springSnappy } from './tokens'
 
 type PressableProps = {
-  children: ReactNode;
-  className?: string;
-  onClick?: MouseEventHandler<HTMLButtonElement>;
-  disabled?: boolean;
-  type?: 'button' | 'submit';
-  ariaLabel?: string;
-};
+  children: ReactNode
+  className?: string
+  onClick?: MouseEventHandler<HTMLButtonElement>
+  disabled?: boolean
+  type?: 'button' | 'submit'
+  ariaLabel?: string
+}
 
 /**
  * Nút có feedback vật lý: hover phóng to nhẹ, bấm lún xuống bằng spring.
@@ -38,5 +38,5 @@ export default function Pressable({
     >
       {children}
     </motion.button>
-  );
+  )
 }

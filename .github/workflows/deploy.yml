@@ -1,9 +1,8 @@
 name: Deploy to unclebonn vps
 
-on: 
+on:
   push:
     branches: [main]
-
 
 jobs:
   deploy:
@@ -16,7 +15,7 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
       - name: Pull code and rebuild docker
-        run: > 
+        run: >
           tailscale ssh unclebonn@100.117.128.125
           "set -e; cd ~/kaylee/kaylee-beauty-studio &&
           git pull --ff-only origin main && 

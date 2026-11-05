@@ -8,7 +8,11 @@ export async function generateStaticParams() {
   return allServiceSlugs(fallbackServices).map((slug) => ({ slug }))
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
   const { slug } = await params
   const service = findServiceBySlug(fallbackServices, slug)
   if (!service) return { title: 'Không tìm thấy dịch vụ' }
@@ -42,8 +46,13 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
     provider: { '@type': 'BeautySalon', name: 'Kaylee Beauty Studio', url: SITE_URL },
     ...(service.image ? { image: `${SITE_URL}${service.image}` } : {}),
   }
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    <ServiceDetailClient slug={slug} initialService={service} />
-  </>
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ServiceDetailClient slug={slug} initialService={service} />
+    </>
+  )
 }
