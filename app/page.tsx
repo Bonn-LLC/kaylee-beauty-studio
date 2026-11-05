@@ -27,6 +27,7 @@ import {
   type DaySlot,
 } from "../lib/booking";
 import TikTokEmbed from "../components/TikTokEmbed";
+import { useLocale } from "../components/LocaleProvider";
 import { useInitialLoadTask, useSiteReady } from "../components/SitePreloader";
 import { SiteHeader, SiteFooter } from "./components/chrome";
 import { motion, AnimatePresence } from "motion/react";
@@ -145,13 +146,13 @@ function groupedServices() {
 }
 
 export default function Home() {
-  const [locale, setLocale] = useState<Locale>("vi");
+  const { locale, setLocale, localeHref } = useLocale();
   const router = useRouter();
   const t = copy[locale];
   useServiceCatalog();
   const go = (next: View) =>
     router.push(
-      next === "home" ? "/" : next === "products" ? "/dich-vu" : "/dat-lich",
+      localeHref(next === "home" ? "/" : next === "products" ? "/dich-vu" : "/dat-lich"),
     );
   return (
     <div className="min-h-screen bg-camel-50 text-camel-900">
