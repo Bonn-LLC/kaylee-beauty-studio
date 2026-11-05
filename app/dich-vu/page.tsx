@@ -3,7 +3,6 @@ import DichVuClient from './dich-vu-client'
 import { SITE_URL } from '../../lib/site'
 import { fallbackServices, slugifyServiceName } from '../../lib/services'
 
-
 export const metadata: Metadata = {
   title: 'Dịch vụ & Bảng giá',
   description:
@@ -11,7 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/dich-vu' },
   openGraph: {
     title: 'Dịch vụ & Bảng giá | Kaylee Beauty Studio',
-    description: 'Bảng giá nối mi, nail, sơn gel tại Kaylee Beauty Studio — bảo hành 3 ngày, đặt lịch online.',
+    description:
+      'Bảng giá nối mi, nail, sơn gel tại Kaylee Beauty Studio — bảo hành 3 ngày, đặt lịch online.',
     url: `${SITE_URL}/dich-vu`,
   },
 }
@@ -32,8 +32,13 @@ const itemListJsonLd = {
 }
 
 export default function DichVuPage() {
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
-    <DichVuClient />
-  </>
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+      />
+      <DichVuClient />
+    </>
+  )
 }

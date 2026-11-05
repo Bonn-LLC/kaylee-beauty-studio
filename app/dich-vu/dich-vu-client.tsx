@@ -10,10 +10,13 @@ export default function DichVuClient() {
   const router = useRouter()
   const t = copy[locale]
   useServiceCatalog()
-  const go = (next: View) => router.push(localeHref(next === 'home' ? '/' : next === 'products' ? '/dich-vu' : '/dat-lich'))
-  return <div className="min-h-screen bg-camel-50 text-camel-900">
-    <SiteHeader t={t} locale={locale} onLocaleChange={setLocale} />
-    <ProductsView t={t} locale={locale} go={go} />
-    <SiteFooter t={t} />
-  </div>
+  const go = (next: View) =>
+    router.push(localeHref(next === 'home' ? '/' : next === 'products' ? '/dich-vu' : '/dat-lich'))
+  return (
+    <div className="min-h-screen bg-camel-50 text-camel-900">
+      <SiteHeader t={t} locale={locale} onLocaleChange={setLocale} />
+      <ProductsView t={t} locale={locale} go={go} />
+      <SiteFooter t={t} />
+    </div>
+  )
 }

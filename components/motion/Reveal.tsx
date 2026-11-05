@@ -1,20 +1,20 @@
-'use client';
+'use client'
 
-import { motion, useReducedMotion } from 'motion/react';
-import type { ReactNode } from 'react';
-import { easeOutExpo } from './tokens';
-import { useSiteReady } from '../SitePreloader';
+import { motion, useReducedMotion } from 'motion/react'
+import type { ReactNode } from 'react'
+import { easeOutExpo } from './tokens'
+import { useSiteReady } from '../SitePreloader'
 
 type RevealProps = {
-  children: ReactNode;
-  className?: string;
+  children: ReactNode
+  className?: string
   /** delay giây trước khi bắt đầu reveal */
-  delay?: number;
+  delay?: number
   /** khoảng trượt lên (px) */
-  y?: number;
+  y?: number
   /** chỉ chạy 1 lần khi cuộn tới */
-  once?: boolean;
-};
+  once?: boolean
+}
 
 /**
  * Bọc 1 section/block: tự fade + trượt lên khi cuộn tới.
@@ -27,9 +27,9 @@ export default function Reveal({
   y = 28,
   once = true,
 }: RevealProps) {
-  const reduce = useReducedMotion();
-  const ready = useSiteReady();
-  if (reduce) return <div className={className}>{children}</div>;
+  const reduce = useReducedMotion()
+  const ready = useSiteReady()
+  if (reduce) return <div className={className}>{children}</div>
   return (
     <motion.div
       className={className}
@@ -40,5 +40,5 @@ export default function Reveal({
     >
       {children}
     </motion.div>
-  );
+  )
 }
