@@ -5,20 +5,22 @@ import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import { MapPin, Menu, Phone, X } from 'lucide-react'
 import type { Locale } from '@/lib/services'
+import { useLocale } from '@/components/LocaleProvider'
 
 const ADDRESS = '26 Hoa Huệ, phường Đức Nhuận, TP. Hồ Chí Minh'
 
 export function SiteHeader({ t, locale, onLocaleChange }: { t: any; locale: Locale; onLocaleChange: (l: Locale) => void }) {
   const [menu, setMenu] = useState(false)
+  const { localeHref } = useLocale()
   return <header className="sticky top-0 z-40 border-b border-camel-200/70 bg-camel-50/95 backdrop-blur-md">
     <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-10">
-      <Link href="/" className="group flex items-center" aria-label="Kaylee Beauty Studio — về trang chủ"><img src="/images/logo/kaylee-logo-nau.png" alt="Kaylee Beauty Studio" className="h-11 w-auto transition group-hover:opacity-80" /></Link>
-      <nav className="hidden items-center gap-9 md:flex"><Link href="/" className="nav-link">{t.navigation.home}</Link><Link href="/dich-vu" className="nav-link">{t.navigation.products}</Link><Link href="/dat-lich" className="nav-link">{t.navigation.appointment}</Link></nav>
-      <div className="hidden items-center gap-5 md:flex"><div className="flex items-center gap-2 text-xs font-semibold tracking-widest"><button onClick={() => onLocaleChange('vi')} className={locale==='vi'?'text-camel-800':'text-camel-400'}>VI</button><span className="text-camel-300">|</span><button onClick={() => onLocaleChange('en')} className={locale==='en'?'text-camel-800':'text-camel-400'}>EN</button></div><Link href="/dat-lich" className="rounded-full bg-camel-800 px-5 py-3 text-xs font-semibold uppercase tracking-widest text-camel-50 transition hover:bg-camel-700">{t.navigation.bookNow}</Link></div>
+      <Link href={localeHref('/')} className="group flex items-center" aria-label="Kaylee Beauty Studio — về trang chủ"><img src="/images/logo/kaylee-logo-nau.png" alt="Kaylee Beauty Studio" className="h-11 w-auto transition group-hover:opacity-80" /></Link>
+      <nav className="hidden items-center gap-9 md:flex"><Link href={localeHref('/')} className="nav-link">{t.navigation.home}</Link><Link href={localeHref('/dich-vu')} className="nav-link">{t.navigation.products}</Link><Link href={localeHref('/dat-lich')} className="nav-link">{t.navigation.appointment}</Link></nav>
+      <div className="hidden items-center gap-5 md:flex"><div className="flex items-center gap-2 text-xs font-semibold tracking-widest"><button onClick={() => onLocaleChange('vi')} className={locale==='vi'?'text-camel-800':'text-camel-400'}>VI</button><span className="text-camel-300">|</span><button onClick={() => onLocaleChange('en')} className={locale==='en'?'text-camel-800':'text-camel-400'}>EN</button></div><Link href={localeHref('/dat-lich')} className="rounded-full bg-camel-800 px-5 py-3 text-xs font-semibold uppercase tracking-widest text-camel-50 transition hover:bg-camel-700">{t.navigation.bookNow}</Link></div>
       <button className="md:hidden" onClick={() => setMenu(!menu)} aria-label="Toggle menu">{menu ? <X/> : <Menu/>}</button>
     </div>
     <AnimatePresence initial={false}>
-    {menu && <motion.div key="mobile-menu" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden border-t border-camel-200 bg-camel-50 md:hidden"><div className="px-5 py-5"><div className="flex flex-col gap-5"><Link href="/" onClick={() => setMenu(false)} className="text-left">{t.navigation.home}</Link><Link href="/dich-vu" onClick={() => setMenu(false)} className="text-left">{t.navigation.products}</Link><Link href="/dat-lich" onClick={() => setMenu(false)} className="text-left">{t.navigation.appointment}</Link><div className="flex items-center gap-3 pt-2 text-sm"><button onClick={() => onLocaleChange('vi')} className={locale==='vi'?'font-bold text-camel-800':'text-camel-400'}>VI</button><span>|</span><button onClick={() => onLocaleChange('en')} className={locale==='en'?'font-bold text-camel-800':'text-camel-400'}>EN</button></div></div></div></motion.div>}
+    {menu && <motion.div key="mobile-menu" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden border-t border-camel-200 bg-camel-50 md:hidden"><div className="px-5 py-5"><div className="flex flex-col gap-5"><Link href={localeHref('/')} onClick={() => setMenu(false)} className="text-left">{t.navigation.home}</Link><Link href={localeHref('/dich-vu')} onClick={() => setMenu(false)} className="text-left">{t.navigation.products}</Link><Link href={localeHref('/dat-lich')} onClick={() => setMenu(false)} className="text-left">{t.navigation.appointment}</Link><div className="flex items-center gap-3 pt-2 text-sm"><button onClick={() => onLocaleChange('vi')} className={locale==='vi'?'font-bold text-camel-800':'text-camel-400'}>VI</button><span>|</span><button onClick={() => onLocaleChange('en')} className={locale==='en'?'font-bold text-camel-800':'text-camel-400'}>EN</button></div></div></div></motion.div>}
     </AnimatePresence>
   </header>
 }
