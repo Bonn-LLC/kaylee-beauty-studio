@@ -1,12 +1,12 @@
 # Stage 1: Build dependencies
-FROM node:20-slim as deps
+FROM node:24-slim as deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
 # Stage 2: Build source
-FROM node:20-slim as builder
+FROM node:24-slim as builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 
@@ -19,7 +19,7 @@ ENV API_URL=$API_URL
 RUN npm run build
 
 # Stage 3: Run source
-FROM node:20-slim as runner
+FROM node:24-slim as runner
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -40,4 +40,3 @@ COPY --from=builder --chown=kaylee-studio:nodejs /app/public ./public
 EXPOSE 5678
 
 CMD ["node", "server.js"]
-
