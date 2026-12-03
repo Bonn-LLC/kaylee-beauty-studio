@@ -4,6 +4,8 @@ import './globals.css'
 import SitePreloader from '../components/SitePreloader'
 import LocaleProvider from '../components/LocaleProvider'
 import { SITE_URL } from '../lib/site'
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 
 const notoSans = Noto_Sans({ subsets: ['latin', 'vietnamese'], variable: '--font-noto-sans' })
 const notoSerif = Noto_Serif({ subsets: ['latin', 'vietnamese'], variable: '--font-noto-serif' })
@@ -88,5 +90,5 @@ const beautySalonJsonLd = {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi" className={`${notoSans.variable} ${notoSerif.variable} bg-camel-50`}><body className="antialiased"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(beautySalonJsonLd) }} /><SitePreloader><LocaleProvider>{children}</LocaleProvider></SitePreloader></body></html>
+  return <html lang="vi" className={`${notoSans.variable} ${notoSerif.variable} bg-camel-50`}><body className="antialiased"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(beautySalonJsonLd) }} /><SitePreloader><LocaleProvider>{children}</LocaleProvider></SitePreloader><Analytics /><SpeedInsights /></body></html>
 }
